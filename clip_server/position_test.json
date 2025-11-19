@@ -1,0 +1,38 @@
+{
+  "job_id": "position_test_4916",
+  "recipe": {
+    "media_url": "C:\\Users\\mryej\\Documents\\Python\\Marketing tools\\Clip Server\\clips\\U4ppmcUWAAM.mp4",
+    "vertical": {
+      "target": {
+        "w": 1080,
+        "h": 1920
+      }
+    },
+    "clips": [
+      {
+        "id": "same_clip_left",
+        "start": 130,
+        "end": 135,
+        "format": "left"
+      },
+      {
+        "id": "same_clip_center",
+        "start": 130,
+        "end": 135,
+        "format": "center"
+      },
+      {
+        "id": "same_clip_right",
+        "start": 130,
+        "end": 135,
+        "format": "right"
+      },
+      {
+        "id": "same_clip_auto",
+        "start": 130,
+        "end": 135,
+        "format": "auto"
+      }
+    ]
+  }
+}

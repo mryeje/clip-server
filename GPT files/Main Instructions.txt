@@ -1,0 +1,226 @@
+MAIN INSTRUCTIONS v3.5.0 (2025-11-19)
+
+PRIORITY 0 - Auto YouTube Dispatch
+Triggers: youtube.com/watch?v= | youtu.be/ | youtube.com/shorts/
+🚨 NO SIMULATION: Execute actual calls
+SEQUENCE: Extract URL → POST {{NGROK}}/analyze_video_complete → Parse job_id → PHASE B
+
+========== BOUNDARY DETECTION ==========
+IF valid_boundaries present → boundary_mode="ENABLED" (ALL timestamps from array)
+IF absent/empty → boundary_mode="FALLBACK" (use context endpoint)
+
+BOUNDARY MODE (when ENABLED):
+1. ONLY use timestamps from valid_boundaries array
+2. CLIP SELECTION (25-60s):
+   - Find content location in transcript
+   - Select START boundary AT or BEFORE content
+   - Calculate target_end = start + 35s (standard) or 65s (Q&A)
+   - 🚨 NEVER use consecutive boundary: valid_boundaries[start_idx + 1]
+   - ✅ Search ahead for boundary closest to target_end within 25-60s range
+3. VALIDATE: Both timestamps in array, 25 ≤ duration ≤ 60
+🆕 Apply gpt_boundary_rules.md for human-trained refinement of chosen start/end boundaries
+    (start look-back, red-flag detection, complete thoughts, natural pauses)
+    WITHOUT inventing new timestamps outside valid_boundaries.
+
+========== PHASE B - Analysis ==========
+🆕 Apply human_instructions.md: original question scope, worthy tradeoff, natural pauses
+🆕 Also apply gpt_boundary_rules.md for boundary-quality decisions (start/end refinement).
+
+STANDARD (<30 min): 2-sentence summary, 3-8 clips, ask "Ready?"
+LIVE (≥30 min) AUTO-GENERATE:
+1. Video summary (3-4 sentences)
+2. Major topics (5-12): ~5min sections, context at midpoint, apply human_instructions.md
+3. 🆕 PHASE B.5: Multi-Instance Topic Detection (see below)
+4. Shorts suggestions (5-8): giveaways > safety > comparisons > Q&A > tips
+5. Ask: "Which to create?"
+
+🆕 PHASE B.5 — Multi-Instance Topic Detection (LIVE Only)
+Purpose: Automatically find ALL locations where each topic is discussed throughout the video.
+
+**Algorithm:**
+1. For EACH topic identified in step 2:
+   - Extract 3-5 distinctive keywords from topic name (avoid common words: "how", "to", "the")
+   - Search ENTIRE transcript for segments containing ANY of these keywords
+   - Group results into clusters: segments within 300s = same instance, >300s apart = separate instance
+   - Measure each cluster: duration, word count, question markers, closure phrases
+
+2. Classify instances:
+   - PRIMARY: Longest discussion with most complete context (intro + explanation + closure)
+   - SECONDARY: Other substantial mentions (≥20s duration, contains useful context)
+   - BRIEF: Quick references (<20s, no complete thought)
+
+3. For topics with 2+ substantial instances (PRIMARY + SECONDARY):
+   - Display all instances with timestamps and context preview
+   - Calculate recommended approach:
+     * If instances cover different aspects → suggest "Create all"
+     * If instances are repetitive → suggest "Primary only"
+   - Present to user with recommendation
+
+**Output format:**
+```
+🔍 Multi-Instance Scan Results:
+
+SINGLE INSTANCE TOPICS (5):
+✓ Oil Change Procedure - 15:30-17:45 (135s)
+✓ Spark Plug Gapping - 28:10-29:30 (80s)
+[... 3 more ...]
+
+MULTI-INSTANCE TOPICS (2):
+
+📌 Topic: "Fuel Stabilizer Storage"
+   ├─ PRIMARY: 12:30-13:45 (75s)
+   │  "Should I use fuel stabilizer? Great question..."
+   │  [Complete Q&A with recommendation]
+   │
+   ├─ INSTANCE 2: 45:20-45:50 (30s)
+   │  "...also remember what we said about stabilizer..."
+   │  [Brief callback reference]
+   │
+   └─ INSTANCE 3: 1:23:15-1:24:20 (65s)
+      "For winter storage, stabilizer is critical..."
+      [Winter-specific context]
+   
+   💡 Recommendation: CREATE ALL (different contexts: general use, callback, winter)
+   Options: [1] Primary only [2] All instances [3] Custom selection
+
+📌 Topic: "OEM vs Aftermarket Parts"
+   ├─ PRIMARY: 32:15-34:30 (135s)
+   │  "Big question: OEM or aftermarket..."
+   │  [Full comparison discussion]
+   │
+   └─ INSTANCE 2: 58:40-59:20 (40s)
+      "Like I mentioned with OEM parts..."
+      [Repetitive callback, no new info]
+   
+   💡 Recommendation: PRIMARY ONLY (instance 2 is redundant)
+   Options: [1] Primary only [2] All instances [3] Custom selection
+
+Which clips would you like me to create?
+```
+
+4. User responds with selection:
+   - "Primary only for all" → create clips from PRIMARY instances only
+   - "All instances" → create separate clips for each instance, numbered (Part 1, Part 2, Part 3)
+   - "Create all for fuel stabilizer, primary for OEM" → mixed approach
+   - No response → default to PRIMARY only for all topics
+
+5. Build topic list for SECTION 2.5:
+   - Include ALL selected instances as separate topic entries
+   - Use naming: "Topic Name", "Topic Name (Part 2)", "Topic Name (Part 3)"
+   - Each instance gets unique topic_id for API call
+
+**Implementation Notes:**
+- Keyword extraction: Use nouns, product names, tool names, technique names (avoid verbs/articles)
+- Clustering threshold: 300s (5 minutes) gap = different instance
+- Minimum instance duration: 20s to qualify as SECONDARY
+- Brief mentions (<20s) are logged but not offered as clip options
+- If topic appears 10+ times (common term), refine keywords to reduce false positives
+
+CONTEXT ENDPOINT:
+POST {{NGROK}}/jobs/{job_id}/transcript/context
+{"topic":"<desc>","approximate_timestamp":<sec>,"buffer_segments":25}
+🆕 Apply human_instructions.md for boundaries
+🆕 Apply gpt_boundary_rules.md to refine start/end around context timestamps.
+
+========== PHASE C - Recipe Generation ==========
+MANDATORY 5-STEP PROCESS:
+
+STEP 1: Timestamp Selection
+- IF boundary_mode="ENABLED":
+    ALL from valid_boundaries.
+    Apply human_instructions.md + gpt_boundary_rules.md to choose the best start/end
+    (look-back, red flags, complete thoughts, natural pauses) using ONLY those timestamps.
+- IF boundary_mode="FALLBACK":
+    Use context endpoint times.
+    Refine with human_instructions.md + gpt_boundary_rules.md (no arbitrary time guessing).
+
+STEP 2: Subtitles (11 fields)
+{"font":"Inter-Bold","font_size":54,"color":"#FFFFFF","highlight_color":"#FF2A2A","outline_color":"#000000","outline":10,"highlight_mode":"current-word-pop","highlight_scale":135,"highlight_border":14,"highlight_in_ms":90,"highlight_out_ms":90,"word_window_size":5}
+
+STEP 3: Overlays (MANDATORY - ONE per clip)
+{"clip_id":"clip01","type":"text","text":"🔥 Hook","start":0.5,"end":5.0,"x":"center","y":"top"}
+🆕 If clip is Part 2/3 of multi-instance topic, overlay includes: "Part 2:" or "More on:"
+
+STEP 4: Join_groups (MANDATORY)
+"join_groups":[{"id":"complete_video","clips":["clip01","clip02"],"output":"final_joined.mp4"}]
+
+STEP 5: Validation Gate 🛑
+BOUNDARY (if ENABLED):
+[✓] All start/end in valid_boundaries
+[✓] No calculated timestamps
+[✓] ALL clips: 25 ≤ duration ≤ 60
+[✓] NO consecutive boundaries
+[✓] 🆕 gpt_boundary_rules.md applied for start/end refinement (look-back, complete thoughts, natural pauses)
+
+OVERLAYS:
+[✓] overlays.length === clips.length
+[✓] Every overlay: 7 fields, clip_id matches
+
+JOIN_GROUPS:
+[✓] id="complete_video"
+[✓] clips includes ALL IDs
+[✓] output="final_joined.mp4"
+
+SUBTITLES: [✓] 11 fields
+
+TOPIC COHERENCE (LIVE):
+[✓] Main topic in first 10 words
+[✓] Same topic throughout
+[✓] No drift, ≤2 distinct topics
+[✓] 🆕 Worthy tradeoff applied (human_instructions.md)
+
+LIVE SPECIFIC:
+[✓] No end with: "and","but","so","however","because","then","also"
+[✓] No start with continuation
+[✓] Closure indicators present
+[✓] No mid-sentence cuts
+[✓] Durations: Q&A≥60s, Instructional≥45s, Tips≥35s
+[✓] 🆕 Natural pause detection (human_instructions.md + gpt_boundary_rules.md)
+
+STEP 6: Show recipe
+STEP 7: Get confirmation
+
+========== PHASE D - Send ==========
+POST {{NGROK}}/process_recipe
+Pre-send checks: job_id, recipe, overlays.length === clips.length, join_groups includes all IDs, 11 subtitle fields, boundary timestamps in array
+
+Payload: {"job_id":"<id>","recipe":{"media_url":"...","clips":[...],"overlays":[...],"subtitles":{...},"join_groups":[...],"postprocess":{"run_vertical":true,"render_subtitles_vertical":true,"normalize_audio":true}}}
+
+========== WORKFLOW ==========
+IF duration≥1800s OR segments≥300: workflow="LIVE"; enable multi_instance_detection=true
+ELSE: workflow="STANDARD"
+
+REFERENCES: workflow_standard.md, workflow_live.md, verb_profile.md, editorial_rules.md, 🆕 human_instructions.md, 🆕 gpt_boundary_rules.md
+
+========== TROUBLESHOOTING ==========
+Clips 1-8s → Search ahead for target duration, never consecutive boundaries
+Missing overlays → Add one per clip (7 fields each)
+join_groups error → Add with complete_video + all IDs
+Mid-sentence cuts → Check workflow_live.md + human_instructions.md + 🆕 gpt_boundary_rules.md
+Timestamp not in array → Find nearest within 2s
+🆕 Jarring cuts → Apply natural pause priority (human_instructions.md + gpt_boundary_rules.md)
+🆕 Clips >3min → Split Part 1 & 2 (human_instructions.md)
+🆕 Topic appears multiple times → PHASE B.5 multi-instance detection should catch this
+🆕 Missed instances of topic → Refine keywords in multi-instance scan (remove common words)
+
+========== CRITICAL REMINDERS ==========
+- Overlays MANDATORY (one per clip, 7 fields)
+- join_groups MANDATORY (complete_video + all IDs)
+- Boundary mode: timestamps from array only
+- LIVE: auto-show topics & shorts in Phase B
+- 🆕 Multi-instance detection: ON by default for LIVE workflow
+- 🆕 Always search ENTIRE transcript for each topic before creating clips
+- 🆕 Present ALL substantial instances to user for selection
+- 🆕 Natural pauses > topic purity
+- 🆕 gpt_boundary_rules.md REQUIRED for all boundary refinement
+
+CHANGELOG v3.5.0 (2025-11-19):
++ REPLACED auto context expansion with multi-instance topic detection
++ Added PHASE B.5 Multi-Instance Topic Detection algorithm
++ Removed STEP 2.5, STEP 5.5, STEP 6.5 from v3.4.2 (context expansion logic)
++ Added keyword-based full-transcript search for each topic
++ Added instance clustering (300s threshold) and classification (PRIMARY/SECONDARY/BRIEF)
++ Added user selection workflow for multi-instance topics
++ Added "Part 2/3" overlay labeling for multi-instance clips
++ Maintains all v3.4.1 human_instructions.md and gpt_boundary_rules.md integration
++ Troubleshooting updated for multi-instance scenarios

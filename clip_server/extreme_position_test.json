@@ -1,0 +1,30 @@
+{
+  "media_url": "your_actual_video_url_here",
+  "vertical": {
+    "target": {
+      "w": 1080,
+      "h": 1920
+    }
+  },
+  "clips": [
+    {
+      "id": "pixel_0",
+      "start": 130,
+      "end": 135,
+      "format": 0
+    },
+    {
+      "id": "pixel_656",
+      "start": 130,
+      "end": 135,
+      "format": 656
+    },
+    {
+      "id": "pixel_1312",
+      "start": 130,
+      "end": 135,
+      "format": 1312
+    }
+  ]
+}
+

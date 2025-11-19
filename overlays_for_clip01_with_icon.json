@@ -1,0 +1,18 @@
+[
+  {
+    "type": "static",
+    "text": "Chris is super Cool!!!",
+    "start": 2.2,
+    "end": 10.2,
+    "font": "C:/Windows/Fonts/arialbd.ttf",
+    "effect": "typewriter",
+    "speed": 10,
+    "max_frames": 200,
+    "auto_scale": true,
+    "scale_pct": 0.30,
+    "stroke_width": 14,
+    "padding": 12,
+    "x": "(main_w-overlay_w)/2",
+    "y": "10"
+  }
+]

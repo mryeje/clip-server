@@ -1,0 +1,22 @@
+[
+  {
+    "type": "static",
+    "text": "Check this out",
+    "start": 3.2,
+    "end": 10.1,
+    "placement": "top_center",
+    "font": "C:\\Windows\\Fonts\\arialbd.ttf",
+    "fontsize": 320,
+    "fade_in_ms": 300,
+    "fade_out_ms": 300
+  },
+  {
+    "type": "image",
+    "path": "C:\\Users\\mryej\\Documents\\Python\\Marketing tools\\Clip Server\\assets\\twemoji\\1f525.png",
+    "start": 3.2,
+    "end": 10.1,
+    "x": "(main_w-overlay_w)/2+200",
+    "y": "10",
+    "scale": 120
+  }
+]

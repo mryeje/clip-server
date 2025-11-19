@@ -1,0 +1,66 @@
+############################
+# Python + env
+############################
+__pycache__/
+*.pyc
+*.pyo
+.venv*/
+.env
+
+############################
+# Top-level folders to ignore entirely
+# (you said only clip_server + clips + tmp matter)
+############################
+assets/
+audits/
+backups/
+fonts/
+"GPT files"/
+labels/
+reports/
+scripts/
+test_normalization/
+tools/
+training_data/
+transcripts/
+transcript_chunks/
+
+############################
+# clip_server folder rules
+# (keep code, ignore junk subdirs + zips)
+############################
+clip_server/Backups/
+clip_server/debug_frames/
+clip_server/vertical_comparison/
+clip_server/__pycache__/
+clip_server/*.zip
+
+############################
+# Data folders to keep but not track contents
+############################
+clips/*
+!clips/.gitkeep
+
+tmp/*
+!tmp/.gitkeep
+
+############################
+# Logs / misc
+############################
+server.log*
+*.log
+
+############################
+# Large models / binaries
+############################
+*.pt
+*.pth
+*.ckpt
+
+############################
+# Editor / OS junk
+############################
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

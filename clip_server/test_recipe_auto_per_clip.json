@@ -1,0 +1,35 @@
+{
+  "media_url": "your_video_url_here",
+  "vertical": {
+    "format": "auto",
+    "auto_framing": {
+      "confidence_threshold": 0.3,
+      "sample_interval": 10
+    }
+  },
+  "clips": [
+    {
+      "id": "clip03",
+      "start": 82,
+      "end": 127,
+      "format": "auto"
+    },
+    {
+      "id": "clip04",
+      "start": 128,
+      "end": 167,
+      "format": "auto"
+    },
+    {
+      "id": "clip05",
+      "start": 176,
+      "end": 199,
+      "format": "auto"
+    }
+  ],
+  "subtitles": {
+    "font_size": 72,
+    "color": "#FFFFFF",
+    "highlight_color": "#FF2A2A"
+  }
+}

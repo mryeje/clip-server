@@ -1,0 +1,62 @@
+================================================================================
+CLIP BOUNDARY ANALYSIS
+================================================================================
+
+📊 Summary:
+  Clip Duration: 37.2s (4 segments)
+  Master Match: segments 532 to 536
+  Master Time Range: 2850.2s to 2883.7s
+  Context Window: 276.1s (512 to 556)
+
+────────────────────────────────────────────────────────────────────────────────
+FULL CONTEXT WITH CLIP BOUNDARIES
+────────────────────────────────────────────────────────────────────────────────
+  [2736.57s] And that is one big benefit of the 60 volt product too.
+  [2739.93s] There is no pulling on anything if you have, you know, an older person or somebody that has, you know,
+  [2747.99s] Shoulder issues or something that we're pulling something over is going to be an issue The 60 volt product.
+  [2755.16s] It's pretty nice.
+  [2756.15s] You turn the key on you pull the bail and off you go Yeah, actually that's a pretty good selling point.
+  [2763.18s] I hadn't thought of it from that perspective I
+  [2768.02s] You know, again, going back to time would have a machine that starts well with pull start.
+  [2774.05s] It's great if all you're using is your electric start, but you want to be sure it'll start okay with the pull start because if you have a really long driveway and an extension cord that doesn't get to the end, electric start cannot go to save you.
+  [2788.29s] Yeah, when you hit that phone book at the end of the driveway and it shuts off, how are you going to restart it?
+  [2795.62s] Yeah, you might have to choke her a few times.
+  [2800.40s] What do you got next there, Sarah?
+  [2801.93s] All right, assuming one is properly maintaining their machine, what sort of life expectancy can you expect from a snow blower?
+  [2812.62s] Good question.
+  [2816.25s] Kind of look around at marketplace and things like that.
+  [2819.13s] There's snowblowers out there that are 20, 30 years old.
+  [2824.74s] Like I said, the typical homeowner, if you use your snowblower 10 times a year, depending on the markets you're in, they just don't get a lot of hours put on them.
+  [2838.15s] So the key is if they're maintained, one snowblower can last you
+  [2844.40s] pretty much as long as you're going to be blowing snow.
+  [2847.56s] Yeah, that's a fact.
+  [2849.32s] And it is.
+╔══════════════════════════════════════════════════════════════════════════════
+║ CLIP START (master segment 532, timestamp 2850.2s)
+╠══════════════════════════════════════════════════════════════════════════════
+║ [2850.17s] It's all about that maintenance feature.
+║ [2852.37s] And we've talked about maintenance on the blowers a fair bit.
+║ [2856.09s] And compared to other outdoor products, the snowblower doesn't have a ton of things that as a operator, you need to look after as compared to, you know, say, a tractor with a separate mower deck or whatever.
+║ [2872.64s] I mean, really, the
+║ [2873.78s] the key points between belts and good fuel and new spark plug and keeping things lubricated and making sure that the machine won't rust.
+╚══════════════════════════════════════════════════════════════════════════════
+  [2884.25s] There's no reason these machines won't last, like you say, a long time.
+  [2891.20s] On a related note, we had an emailed question asking what part is typically going to fail first.
+  [2898.87s] I know we talked about the shear pins and having some of those on hand, but anything else we recommend?
+  [2906.00s] I guess I would say the shoes and the scraper blade, I mean, they're contact points.
+  [2913.79s] Depending on the type of surface that you're running them on the shoes, you're going to want to inspect those regularly.
+  [2921.00s] And the scraper in belts, yes.
+  [2928.37s] Anything else you can think of, Jeff?
+  [2930.95s] No, it's maintenance stuff and it's wear items.
+  [2935.24s] Not the failed parts, but yeah, keeping up on.
+  [2939.76s] And most of that stuff unless I mentioned about the surface of the driveway.
+  [2945.01s] I had a new driveway put in and for the first two years, I wore out two shovels.
+  [2950.98s] because of the broomed finish until it wore down enough that I wasn't wearing it down anymore.
+  [2957.35s] We do make some heavy-duty skids for these also that were made out of cast iron instead of steel.
+  [2964.52s] So if you had a surface and you found you were wearing the skids out really fast, you could upgrade.
+  [2969.99s] And also, I believe on this one, there's the ability to flip it over and use the other side once you wear out one side.
+  [2977.76s] And they do have a nylon skid for the people who don't want it potentially scratching their driveway.
+  [2984.82s] Maybe if they have a stamped driveway or a cobblestone or something like that type of driveway, they have a mar-free type of skid.
+  [2996.12s] That's a nice feature because there's more and more of those unique style driveways coming out.
+  [3003.13s] And yeah, you don't want to be the guy that when you test run it for him and you scratch his driveway.
+  [3009.34s] That goes over as well as, you know, spilling gas all over the driveway.

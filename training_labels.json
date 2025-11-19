@@ -1,0 +1,46 @@
+{
+  "clips": [
+    {
+      "clip_id": "clip01",
+      "decision": "adjust",
+      "reason": "Looking before the current start point from the recipe; I can see that it appears to have a different topic on lubing, but becasue its only a few lines, as a contingency, I look back a few more and spoted the other mentions of fuel stabilizer again. For the end, the speaker's thought is clearly not finished",
+      "new_start": 462.21,
+      "new_end": 568.1
+    },
+    {
+      "clip_id": "clip02",
+      "decision": "adjust",
+      "reason": "The resaoning for these adjustments is a little more not intuitive and somewhat subjective. The Start was moved because the first line inside the clip begins with \"and\" as well as says \" and again, in my mind,\" both imply the begining of this thought is prior to this line, so I look at the previous lines",
+      "new_start": 3427.22,
+      "new_end": 3491.59
+    },
+    {
+      "clip_id": "clip03",
+      "decision": "adjust",
+      "reason": "The start is moved to include a few lines before whats already inside the clip because it lets the listeners understand the clips's  context more, the features. Not any further back because its talking about a draw and a differnet topic. The end time was adjusted because",
+      "new_start": 1937.26,
+      "new_end": 1960.88
+    },
+    {
+      "clip_id": "clip01",
+      "decision": "adjust",
+      "reason": "The dialogue lines that were chosen for this clip included only the final thoughts on the topic the actual topic begins before, I can see the words \"gas\" and \"tank\" in the lines above, which should be included with  Fuel storage and mixing tips. The end time is changed because the speaker clear is changing subjects with",
+      "new_start": 1403.82,
+      "new_end": 1479.14
+    },
+    {
+      "clip_id": "clip02",
+      "decision": "adjust",
+      "reason": "The topic is OEM vs Aftermarket Parts but the discussion was about OEM filters specifically. If you look at the lines before the ones in the clip, the speaker is clearly talking about Air filters, filtration and therefore, these lines belong in the discussion. The end time had to be",
+      "new_start": 475.64,
+      "new_end": 553.8
+    },
+    {
+      "clip_id": "clip03",
+      "decision": "adjust",
+      "reason": "After applying my contingency rule of looking a few extra lines before, I cana clearly see more mentions of \"gas product\" and \"different battery sizes\" these indicate that they should be part of this clip because the topic is \"Battery vs Gas Performance\". Prior to these lines they appear to be discussing",
+      "new_start": 3099.03,
+      "new_end": 3197.49
+    }
+  ]
+}

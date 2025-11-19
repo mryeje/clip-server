@@ -1,0 +1,26 @@
+{
+  "job_id": "extreme_test_7935",
+  "recipe": {
+    "media_url": "C:\\Users\\mryej\\Documents\\Python\\Marketing tools\\Clip Server\\clips\\U4ppmcUWAAM.mp4",
+    "vertical": {
+      "target": {
+        "w": 1080,
+        "h": 1920
+      }
+    },
+    "clips": [
+      {
+        "id": "extreme_left",
+        "start": 130,
+        "end": 135,
+        "format": 0
+      },
+      {
+        "id": "extreme_right",
+        "start": 130,
+        "end": 135,
+        "format": 1312
+      }
+    ]
+  }
+}

@@ -1,0 +1,74 @@
+{
+    "media_url":  "https://www.youtube.com/watch?v=U4ppmcUWAAM",
+    "subtitles":  {
+                      "font":  "Inter-Bold",
+                      "font_path":  null,
+                      "font_size_vertical":  72,
+                      "font_size_wide":  null,
+                      "font_size":  64,
+                      "vertical_pos":  "78%",
+                      "color":  "#FFFFFF",
+                      "secondary_color":  "#FF2A2A",
+                      "outline_color":  "#000000",
+                      "back_color":  "#00000000",
+                      "outline":  6,
+                      "shadow":  2,
+                      "bold":  true,
+                      "italic":  false,
+                      "margin_v":  40,
+                      "ass_style":  {
+                                        "alignment":  5,
+                                        "margin_l":  10,
+                                        "margin_r":  10
+                                    },
+                      "base_color":  "#222222",
+                      "highlight_color":  "#FF2A2A"
+                  },
+    "postprocess":  {
+                        "run_vertical":  true,
+                        "create_wide_overlay":  true,
+                        "crop_from":  "overlay",
+                        "render_subtitles_vertical":  false,
+                        "overwrite_outputs":  true
+                    },
+    "clips":  [
+                  {
+                      "id":  "clip01",
+                      "start":  "00:00:10.200",
+                      "end":  "00:00:22.700",
+                      "title":  "Hook"
+                  },
+                  {
+                      "id":  "clip02",
+                      "start":  "00:01:03.000",
+                      "end":  "00:01:26.000",
+                      "title":  "How"
+                  },
+                  {
+                      "id":  "clip03",
+                      "start":  "00:02:05.000",
+                      "end":  "00:02:25.000",
+                      "title":  "Takeaways"
+                  }
+              ],
+    "overlays":  [
+                     {
+                         "clip_id":  "clip01",
+                         "type":  "static",
+                         "text":  "Chris is super Cool!!!",
+                         "start":  2.2,
+                         "end":  10.2,
+                         "font":  "C:/Windows/Fonts/arialbd.ttf",
+                         "effect":  "typewriter",
+                         "speed":  10,
+                         "max_frames":  200,
+                         "auto_scale":  true,
+                         "scale_pct":  0.30,
+                         "stroke_width":  14,
+                         "padding":  12,
+                         "x":  "(main_w-overlay_w)/2",
+                         "y":  "10"
+                     }
+                 ],
+    "src":  "https://www.youtube.com/watch?v=U4ppmcUWAAM"
+}

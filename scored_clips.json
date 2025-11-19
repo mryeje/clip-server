@@ -1,0 +1,23 @@
+[
+  {
+    "clip_id": "clip01",
+    "start": 506.99,
+    "end": 526.905,
+    "score": 0.532,
+    "duration": 19.91
+  },
+  {
+    "clip_id": "clip02",
+    "start": 3453.803,
+    "end": 3462.137,
+    "score": 0.247,
+    "duration": 8.33
+  },
+  {
+    "clip_id": "clip03",
+    "start": 67.583,
+    "end": 73.99,
+    "score": 0.225,
+    "duration": 6.41
+  }
+]

@@ -1,0 +1,660 @@
+openapi: 3.1.0
+info:
+  title: Video Processing Plugin
+  version: 3.3.0
+  description: Video clip generation with boundary detection for natural cuts (v3.3.0 - 2025-10-26)
+servers:
+  - url: https://6ec50b9d56b8.ngrok-free.app
+
+paths:
+  /analyze_video_complete:
+    post:
+      operationId: analyze_video_complete
+      summary: Analyze YouTube URL and return transcript summary with boundaries
+      description: |
+        Returns compact transcript summary with validated cut boundaries.
+        
+        NEW in v3.3.0: Returns `valid_boundaries` array with timestamps for clean cuts.
+        Optional debug_boundaries flag adds detailed telemetry.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - media_url
+              properties:
+                media_url:
+                  type: string
+                  format: uri
+                  description: YouTube URL to analyze
+                job_id:
+                  type: string
+                  description: Optional job ID (auto-generated if not provided)
+                debug_boundaries:
+                  type: boolean
+                  default: false
+                  description: Include detailed boundary analysis telemetry
+      responses:
+        "200":
+          description: Transcript summary with validated boundaries
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  job_id:
+                    type: string
+                    description: Unique job identifier
+                  status:
+                    type: string
+                    description: Processing status
+                    enum: [transcript_ready, processing, failed]
+                  summary:
+                    type: object
+                    description: Compact transcript summary
+                    properties:
+                      total_segments:
+                        type: integer
+                        description: Number of transcript segments
+                      total_duration:
+                        type: number
+                        description: Video duration in seconds
+                  video_duration:
+                    type: number
+                    description: Total video duration in seconds
+                  total_segments:
+                    type: integer
+                    description: Total number of segments
+                  continue_url:
+                    type: string
+                    description: URL for recipe submission
+                  fetch_segments_url:
+                    type: string
+                    description: URL template for fetching specific segments
+                  fetch_range_url:
+                    type: string
+                    description: URL template for paginated segment access
+                  valid_boundaries:
+                    type: array
+                    items:
+                      type: number
+                    description: |
+                      NEW in v3.3.0: Array of validated boundary timestamps (seconds).
+                      These represent natural cut points (pauses, speaker changes, scene transitions).
+                      ALL clip start/end times MUST be selected from this array.
+                      If empty/absent, use fallback context endpoint method.
+                    example: [17.744, 21.790, 24.393, 43.079, 47.466, 58.754]
+                  boundary_count:
+                    type: integer
+                    description: |
+                      NEW in v3.3.0: Number of validated boundaries detected.
+                      Typical range: 10-30 boundaries per minute of video.
+                    example: 1161
+                  debug_info:
+                    type: object
+                    description: Optional boundary analysis telemetry (if debug_boundaries=true)
+                    properties:
+                      segment_confidence:
+                        type: array
+                        items:
+                          type: number
+                        description: Confidence scores for each segment
+                      pause_durations:
+                        type: array
+                        items:
+                          type: number
+                        description: Pause lengths between segments (seconds)
+                      speaker_switches:
+                        type: array
+                        items:
+                          type: boolean
+                        description: Speaker change indicators
+                      sentence_end_flags:
+                        type: array
+                        items:
+                          type: boolean
+                        description: Sentence boundary indicators
+                      analysis_notes:
+                        type: object
+                        properties:
+                          avg_confidence:
+                            type: number
+                            description: Average boundary confidence
+                          long_pauses:
+                            type: integer
+                            description: Count of pauses >1 second
+                          sentence_boundaries:
+                            type: integer
+                            description: Count of sentence endings
+                    
+  /jobs/{job_id}/transcript/segments:
+    get:
+      operationId: get_transcript_segments
+      summary: Get specific transcript segments by index
+      description: Retrieve segments with full word timing
+      parameters:
+        - name: job_id
+          in: path
+          required: true
+          schema:
+            type: string
+          description: Job identifier from analyze_video_complete
+        - name: indices
+          in: query
+          required: true
+          schema:
+            type: string
+          description: Comma-separated segment indices (e.g., "500,501,502")
+      responses:
+        "200":
+          description: Requested segments with word timings
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  job_id:
+                    type: string
+                  total_segments:
+                    type: integer
+                  segments:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        index:
+                          type: integer
+                        start:
+                          type: number
+                        end:
+                          type: number
+                        text:
+                          type: string
+
+  /jobs/{job_id}/transcript/range:
+    get:
+      operationId: get_transcript_range
+      summary: Get range of transcript segments
+      description: Paginate through long transcripts
+      parameters:
+        - name: job_id
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: start_index
+          in: query
+          schema:
+            type: integer
+            default: 0
+          description: Starting segment index
+        - name: count
+          in: query
+          schema:
+            type: integer
+            default: 50
+          description: Number of segments to return
+      responses:
+        "200":
+          description: Segment range
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  job_id:
+                    type: string
+                  total_segments:
+                    type: integer
+                  start_index:
+                    type: integer
+                  count:
+                    type: integer
+                  has_more:
+                    type: boolean
+                  segments:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        index:
+                          type: integer
+                        start:
+                          type: number
+                        end:
+                          type: number
+                        text:
+                          type: string
+                                
+  /jobs/{job_id}/transcript/context:
+    post:
+      operationId: get_transcript_context
+      summary: Get enriched segments with context
+      description: |
+        Find segments with surrounding context and suggested boundaries.
+        
+        NOTE: When valid_boundaries are available (v3.3.0+), use this endpoint 
+        for TRANSCRIPT CONTENT only. Use valid_boundaries array for START/END times.
+      parameters:
+        - name: job_id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                topic:
+                  type: string
+                  description: Topic description for content search
+                approximate_timestamp:
+                  type: number
+                  description: Approximate timestamp to search near (seconds)
+                indices:
+                  type: array
+                  items:
+                    type: integer
+                  description: Specific segment indices to retrieve
+                timestamps:
+                  type: array
+                  items:
+                    type: number
+                  description: Specific timestamps to search
+                buffer_segments:
+                  type: integer
+                  default: 10
+                  description: Number of segments to include before/after
+                buffer_seconds:
+                  type: number
+                  description: Time buffer in seconds (alternative to buffer_segments)
+      responses:
+        "200":
+          description: Context-enriched segments
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  job_id:
+                    type: string
+                  total_segments:
+                    type: integer
+                  segments:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        index:
+                          type: integer
+                        start:
+                          type: number
+                        end:
+                          type: number
+                        text:
+                          type: string
+                        is_target:
+                          type: boolean
+                          description: True for requested segment, false for context
+
+  /jobs/{job_id}/validate_clip_boundaries:
+    post:
+      operationId: validateClipBoundaries
+      summary: Validate clip boundaries
+      description: |
+        Check boundaries and compare options. Single format uses start/end. 
+        Dual uses boundaries object.
+        
+        NOTE: When valid_boundaries available (v3.3.0+), verify timestamps 
+        exist in valid_boundaries array before validation.
+      parameters:
+        - name: job_id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                clip_id:
+                  type: string
+                  description: Clip identifier
+                start:
+                  type: number
+                  description: Clip start time (seconds)
+                end:
+                  type: number
+                  description: Clip end time (seconds)
+                boundaries:
+                  type: object
+                  description: Optional alternative boundary comparison
+                  properties:
+                    primary:
+                      type: object
+                      properties:
+                        start:
+                          type: number
+                        end:
+                          type: number
+                    alt:
+                      type: object
+                      properties:
+                        start:
+                          type: number
+                        end:
+                          type: number
+            example:
+              clip_id: "clip02"
+              boundaries:
+                primary:
+                  start: 520.0
+                  end: 580.0
+                alt:
+                  start: 518.5
+                  end: 582.5
+      responses:
+        "200":
+          description: Validation results with scoring
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  valid:
+                    type: boolean
+                  issues:
+                    type: array
+                    items:
+                      type: string
+                  score:
+                    type: number
+                  selected_set:
+                    type: string
+                    enum: [primary, alt]
+                  primary:
+                    type: object
+                    properties:
+                      valid:
+                        type: boolean
+                      score:
+                        type: number
+                      issues:
+                        type: array
+                        items:
+                          type: string
+                  alt:
+                    type: object
+                    properties:
+                      valid:
+                        type: boolean
+                      score:
+                        type: number
+                      issues:
+                        type: array
+                        items:
+                          type: string
+                        
+  /process_recipe:
+    post:
+      operationId: process_recipe
+      summary: Process recipe and render clips
+      description: |
+        Process video clips with job_id. Set debug_boundaries for preview.
+        
+        CRITICAL (v3.3.0): When valid_boundaries present in analyze response,
+        ALL clip start/end times MUST be from that array. Server will validate.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - job_id
+                - recipe
+              properties:
+                job_id:
+                  type: string
+                  description: Job ID from analyze_video_complete
+                Top_Down:
+                  type: boolean
+                  default: false
+                  description: Process clips in reverse order
+                recipe:
+                  type: object
+                  required:
+                    - media_url
+                    - clips
+                  properties:
+                    media_url:
+                      type: string
+                      description: Original YouTube URL
+                    debug_boundaries:
+                      type: boolean
+                      default: false
+                      description: Enable boundary visualization in output
+                    vertical:
+                      type: object
+                      description: Vertical video formatting options
+                      properties:
+                        format:
+                          type: string
+                          default: "auto"
+                          enum: [auto, center, smart, top, bottom]
+                        target:
+                          type: object
+                          properties:
+                            w: 
+                              type: integer
+                              default: 1080
+                              description: Target width (pixels)
+                            h: 
+                              type: integer
+                              default: 1920
+                              description: Target height (pixels)
+                    clips:
+                      type: array
+                      description: |
+                        Array of clips to extract.
+                        v3.3.0: start/end MUST be from valid_boundaries array when available.
+                      items:
+                        type: object
+                        required:
+                          - id
+                          - start
+                          - end
+                        properties:
+                          id:
+                            type: string
+                            description: Unique clip identifier
+                          start:
+                            type: number
+                            description: |
+                              Clip start time (seconds).
+                              MUST be from valid_boundaries array (v3.3.0+)
+                          end:
+                            type: number
+                            description: |
+                              Clip end time (seconds).
+                              MUST be from valid_boundaries array (v3.3.0+)
+                          alt_start:
+                            type: number
+                            description: Optional alternative start time
+                          alt_end:
+                            type: number
+                            description: Optional alternative end time
+                    overlays:
+                      type: array
+                      description: Text overlays (one per clip required)
+                      items:
+                        type: object
+                        required:
+                          - clip_id
+                          - type
+                          - text
+                          - start
+                          - end
+                          - x
+                          - y
+                        properties:
+                          clip_id:
+                            type: string
+                          type:
+                            type: string
+                            enum: [text]
+                          text:
+                            type: string
+                          start:
+                            type: number
+                          end:
+                            type: number
+                          x:
+                            type: string
+                            enum: [center, left, right]
+                          y:
+                            type: string
+                            enum: [top, center, bottom]
+                    subtitles:
+                      type: object
+                      description: Subtitle styling (11 fields required)
+                      required:
+                        - font
+                        - font_size
+                        - color
+                        - highlight_color
+                        - outline_color
+                        - outline
+                        - highlight_mode
+                        - highlight_scale
+                        - highlight_border
+                        - highlight_in_ms
+                        - highlight_out_ms
+                      properties:
+                        font:
+                          type: string
+                          default: "Inter-Bold"
+                        font_size:
+                          type: integer
+                          default: 54
+                        color:
+                          type: string
+                          default: "#FFFFFF"
+                        highlight_color:
+                          type: string
+                          default: "#FF2A2A"
+                        outline_color:
+                          type: string
+                          default: "#000000"
+                        outline:
+                          type: integer
+                          default: 10
+                        highlight_mode:
+                          type: string
+                          default: "current-word-pop"
+                        highlight_scale:
+                          type: integer
+                          default: 135
+                        highlight_border:
+                          type: integer
+                          default: 14
+                        highlight_in_ms:
+                          type: integer
+                          default: 90
+                        highlight_out_ms:
+                          type: integer
+                          default: 90
+                        word_window_size:
+                          type: integer
+                          default: 5
+                    join_groups:
+                      type: array
+                      description: Clip joining groups (required)
+                      items:
+                        type: object
+                        required:
+                          - id
+                          - clips
+                          - output
+                        properties:
+                          id:
+                            type: string
+                            default: "complete_video"
+                          clips:
+                            type: array
+                            items:
+                              type: string
+                            description: Array of clip IDs to join
+                          output:
+                            type: string
+                            default: "final_joined.mp4"
+                    postprocess:
+                      type: object
+                      properties:
+                        run_vertical:
+                          type: boolean
+                          default: true
+                        render_subtitles_vertical:
+                          type: boolean
+                          default: true
+                        normalize_audio:
+                          type: boolean
+                          default: true
+      responses:
+        "200":
+          description: Processing initiated successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  job_id:
+                    type: string
+                  status:
+                    type: string
+                    enum: [processing, completed, failed]
+                  message:
+                    type: string
+                  download_urls:
+                    type: array
+                    items:
+                      type: string
+                    description: URLs for completed clips (when status=completed)
+
+components:
+  schemas:
+    BoundaryInfo:
+      type: object
+      description: Boundary detection information (v3.3.0)
+      properties:
+        valid_boundaries:
+          type: array
+          items:
+            type: number
+          description: Validated cut boundary timestamps
+        boundary_count:
+          type: integer
+          description: Total number of boundaries
+        boundary_mode:
+          type: string
+          enum: [ENABLED, FALLBACK]
+          description: |
+            ENABLED: valid_boundaries present, use for all cuts
+            FALLBACK: no boundaries, use context endpoint method
+
+# CHANGELOG v3.3.0 (2025-10-26)
+# - Added valid_boundaries and boundary_count to /analyze_video_complete response
+# - Added boundary detection descriptions throughout
+# - Added BoundaryInfo schema component
+# - Updated clips schema with boundary requirements
+# - Added notes about boundary mode in context endpoint
+# - Updated version to 3.3.0
+# - Expanded property descriptions for clarity

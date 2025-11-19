@@ -1,0 +1,89 @@
+{
+  "job_id": "206eb3af",
+  "recipe": {
+    "media_url": "https://www.youtube.com/watch?v=VREgcXhLYZ4&t=1596s",
+    "debug_boundaries": false,
+    "vertical": {
+      "format": "center",
+      "target": { "w": 1080, "h": 1920 }
+    },
+    "clips": [
+      {
+        "id": "clip01",
+        "start": 1457.386,
+        "end": 1492.739,
+        "alt_start": 1457.386,
+        "alt_end": 1492.739
+      },
+      {
+        "id": "clip02",
+        "start": 527.487,
+        "end": 562.958,
+        "alt_start": 527.487,
+        "alt_end": 562.958
+      },
+      {
+        "id": "clip03",
+        "start": 3117.67,
+        "end": 3152.139,
+        "alt_start": 3117.67,
+        "alt_end": 3152.139
+      }
+    ],
+    "overlays": [
+      {
+        "clip_id": "clip01",
+        "type": "text",
+        "text": "⛽ Fuel Storage & Mixing Tips",
+        "start": 0.5,
+        "end": 5.0,
+        "x": "center",
+        "y": "top"
+      },
+      {
+        "clip_id": "clip02",
+        "type": "text",
+        "text": "🪛 OEM vs Aftermarket Parts",
+        "start": 0.5,
+        "end": 5.0,
+        "x": "center",
+        "y": "top"
+      },
+      {
+        "clip_id": "clip03",
+        "type": "text",
+        "text": "🔋 Battery vs Gas Performance",
+        "start": 0.5,
+        "end": 5.0,
+        "x": "center",
+        "y": "top"
+      }
+    ],
+    "subtitles": {
+      "font": "Inter-Bold",
+      "font_size": 54,
+      "color": "#FFFFFF",
+      "highlight_color": "#FF2A2A",
+      "outline_color": "#000000",
+      "outline": 10,
+      "highlight_mode": "current-word-pop",
+      "highlight_scale": 135,
+      "highlight_border": 14,
+      "highlight_in_ms": 90,
+      "highlight_out_ms": 90,
+      "word_window_size": 5
+    },
+    "join_groups": [
+      {
+        "id": "complete_video",
+        "clips": ["clip01", "clip02", "clip03"],
+        "output": "final_joined.mp4"
+      }
+    ],
+    "postprocess": {
+      "run_vertical": true,
+      "render_subtitles_vertical": true,
+      "normalize_audio": true
+    }
+  }
+}

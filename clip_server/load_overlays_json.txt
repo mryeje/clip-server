@@ -1,0 +1,21 @@
+[
+  {
+    "type":"static",
+    "text":"Check this out",
+    "start":3.2,
+    "end":10.1,
+    "placement":"top_center",
+    "font":"C:\\Windows\\Fonts\\arialbd.ttf",
+    "size":320,
+    "effects":["fade_in_300","fade_out_300"]
+  },
+  {
+    "type":"image",
+    "path":"./assets/twemoji/1f525.png",
+    "start":3.2,
+    "end":10.1,
+    "x":"(w//2)+200",
+    "y":"10",
+    "scale":120
+  }
+]

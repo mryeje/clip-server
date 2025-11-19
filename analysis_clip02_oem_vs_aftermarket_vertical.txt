@@ -1,0 +1,69 @@
+================================================================================
+CLIP BOUNDARY ANALYSIS
+================================================================================
+
+📊 Summary:
+  Clip Duration: 47.8s (9 segments)
+  Clip Range: 0.03s - 47.79s
+  Context Window: 282.7s (50 segments)
+  Context Range: 3322.12s - 3604.82s
+
+🔍 Analysis:
+  Excluded BEFORE clip: 20 segments (3322.12s - 3446.16s)
+  Included IN clip: 10 segments (3447.73s - 3497.18s)
+  Excluded AFTER clip: 20 segments (3501.76s - 3604.82s)
+
+================================================================================
+
+│ [3322.12s - 3324.61s] ⬅️  BEFORE   All right, I just have one question for you in the email.
+│ [3324.63s - 3326.51s] ⬅️  BEFORE   We have one question via email.
+│ [3326.87s - 3332.88s] ⬅️  BEFORE   I like being able to repair original equipment, but there are times when I wonder, should I just bite the bullet and buy new?
+│ [3332.94s - 3338.96s] ⬅️  BEFORE   What would be your top criteria to consider when trying to decide cost, age, make, and model?
+│ [3339.40s - 3344.29s] ⬅️  BEFORE   Are there any absolutes you have in making the decision for repair or replacing?
+│ [3345.89s - 3347.73s] ⬅️  BEFORE   That's a big question.
+│ [3349.35s - 3351.27s] ⬅️  BEFORE   That's a big question.
+│ [3351.93s - 3362.63s] ⬅️  BEFORE   And talking about this type of equipment, the thought process and strategies to which way to go is the same as whether you're talking about a washer or a snowblower.
+│ [3363.51s - 3371.84s] ⬅️  BEFORE   It comes down to your own personal finances, your ability to do the repairs yourself, or have somebody reputable to take it to for repairs.
+│ [3372.58s - 3375.76s] ⬅️  BEFORE   And really, you have to take a look at the machine
+│ [3375.93s - 3380.27s] ⬅️  BEFORE   look at the amount of wear and tear on it, what it's going to cost to get it back up and running.
+│ [3380.29s - 3383.57s] ⬅️  BEFORE   And so that's going to be reliable in the future.
+│ [3383.59s - 3387.94s] ⬅️  BEFORE   So you're not wasting your money and look at that dollar amount and then compare it to new.
+│ [3389.56s - 3395.01s] ⬅️  BEFORE   You know, there is a thing you have to keep in mind with having new as you start with warranty all over again.
+│ [3395.03s - 3404.14s] ⬅️  BEFORE   So yeah, it's in my mind, it's an individual's decision based on finances and ability.
+│ [3405.59s - 3420.79s] ⬅️  BEFORE   And features, if you're a person who likes to have the newest, latest, greatest, you want the hand warmers, you want the headlight, or maybe you want to transition to the 60 volt line and not have to deal with maintenance as much in gas and things like that.
+│ [3422.43s - 3424.80s] ⬅️  BEFORE   That's another thing to think about.
+│ [3425.34s - 3426.94s] ⬅️  BEFORE   Yeah, for sure.
+│ [3427.22s - 3443.00s] ⬅️  BEFORE   And along that line, as this customer was asking about, as far as cost of repairs, not sure what the individual's ability is in fixing things, but you'll find you can save a lot of money by fixing it yourself.
+│ [3443.02s - 3446.16s] ⬅️  BEFORE   And that's talking about most of the general components on these machines.
+╔══════════════════════════════════════════════════════════════════════════════
+┃ [3447.73s - 3453.43s] ✅ INCLUDED   There's lots of information out there on how to do those repairs, what the common parts are.
+┃ [3453.80s - 3462.14s] ✅ INCLUDED   And as long as the parts are accessible, and again, in my mind, don't waste your money looking at aftermarket parts.
+┃ [3462.26s - 3472.23s] ✅ INCLUDED   You may think you're saving a little bit on the front end, but trust me, if you really like doing the same job over and over again in a short period of time.
+┃ [3472.48s - 3474.39s] ✅ INCLUDED   That's the way to go.
+┃ [3474.55s - 3475.27s] ✅ INCLUDED   Go with OEM.
+┃ [3475.63s - 3481.82s] ✅ INCLUDED   And trust me, you'll be amazed what you'll learn as you start to do your own repairs and your own maintenance on your machine.
+┃ [3481.86s - 3483.20s] ✅ INCLUDED   You'll get to know it very well.
+┃ [3483.84s - 3491.59s] ✅ INCLUDED   And you'll increase some of your own skills, but you'll also know exactly what you can do to keep your machine running when you need to.
+┃ [3495.07s - 3495.87s] ✅ INCLUDED   All right, is it time?
+┃ [3495.91s - 3497.18s] ✅ INCLUDED   It is time.
+╚══════════════════════════════════════════════════════════════════════════════
+│ [3501.76s - 3508.11s] ➡️  AFTER    Thank you again to everyone who submitted questions to keep the conversation going for the last hour.
+│ [3508.13s - 3514.62s] ➡️  AFTER    Was that my name you just put in there at the end?
+│ [3515.50s - 3519.13s] ➡️  AFTER    Okay, guys, let's see who we're going to give away.
+│ [3519.50s - 3520.04s] ➡️  AFTER    Beautiful.
+│ [3520.78s - 3525.55s] ➡️  AFTER    Alright, you can open that one up.
+│ [3527.03s - 3533.26s] ➡️  AFTER    And Jeff Brinkie.
+│ [3534.22s - 3534.94s] ➡️  AFTER    Jim Kieran.
+│ [3539.04s - 3540.32s] ➡️  AFTER    For email list.
+│ [3540.34s - 3541.79s] ➡️  AFTER    Yeah.
+│ [3541.81s - 3543.29s] ➡️  AFTER    Whose question came in from email.
+│ [3544.45s - 3547.73s] ➡️  AFTER    So he is now about to become the proud owner.
+│ [3548.15s - 3550.15s] ➡️  AFTER    A beautiful Toro snowblower.
+│ [3550.85s - 3563.95s] ➡️  AFTER    And when you do get your snowblower, if you're still watching us and you are aware that you've just won this machine, we'd love to get some feedback from you when it arrives and your impression of it.
+│ [3564.11s - 3572.90s] ➡️  AFTER    And if you can take some pictures and send us or a little video or whatever, we'd love to get that kind of feedback because it is a fantastic machine.
+│ [3572.98s - 3575.84s] ➡️  AFTER    And actually, we're all quite envious.
+│ [3575.86s - 3576.98s] ➡️  AFTER    But congratulations.
+│ [3577.22s - 3580.05s] ➡️  AFTER    You're going to be thrilled when you get it.
+│ [3580.53s - 3601.87s] ➡️  AFTER    I just want to take a minute to thank Jeff and Chuck for their time today to make themselves available in their busy schedule in order to come on here and join us for the live to answer your questions and our questions and give us a little bit of insight as to how to properly look after a machine and what you can do in order to have it last a long time.
+│ [3602.24s - 3603.82s] ➡️  AFTER    So guys, thanks very much.
+│ [3603.94s - 3604.82s] ➡️  AFTER    Really appreciate it.

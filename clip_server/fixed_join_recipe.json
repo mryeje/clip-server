@@ -1,0 +1,44 @@
+{
+  "job_id": "join_test_fixed",
+  "recipe": {
+    "media_url": "C:\\Users\\mryej\\Documents\\Python\\Marketing tools\\Clip Server\\clips\\U4ppmcUWAAM.mp4",
+    "vertical": {
+      "target": {
+        "w": 1080,
+        "h": 1920
+      },
+      "buffer_percent": 100.0,
+      "buffer_direction": "away_from_center"
+    },
+    "clips": [
+      {
+        "id": "clip03",
+        "start": 82,
+        "end": 127,
+        "format": "auto"
+      },
+      {
+        "id": "clip04",
+        "start": 128,
+        "end": 167,
+        "format": "auto"
+      },
+      {
+        "id": "clip05",
+        "start": 176,
+        "end": 199,
+        "format": "auto"
+      }
+    ],
+    "join_groups": [
+      {
+        "id": "full_video",
+        "clips": [
+          "clip03",
+          "clip04",
+          "clip05"
+        ]
+      }
+    ]
+  }
+}

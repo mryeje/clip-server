@@ -1,0 +1,908 @@
+#!/usr/bin/env python3
+"""
+postprocess_vertical.py
+build=framing_join_wordfallback_v4_cwscale
+
+Features:
+- Per-clip horizontal framing (left/right/center/fraction/pixels)
+- Word + segment subtitle strategies (segments|words|auto)
+- Fallback insertion "(no transcript)"
+- Overlay injection (wide skipped or reframed)
+- Join groups (concat copy/re-encode)
+- Current-word highlight modes:
+    highlight_mode = "current-word"
+      -> baseline line (primary color) + per-word overlay (highlight color)
+    highlight_mode = "current-word-scale"
+      -> same + scale animation with ASS \t transforms
+- Adjustable highlight scaling & timing:
+    highlight_scale (percentage, e.g. 125)
+    highlight_in_ms / highlight_out_ms
+- Retains legacy \k karaoke if highlight_mode not set
+- Color propagation (primary / highlight / secondary)
+- Diagnostic logging with sentinel build string
+"""
+
+from __future__ import annotations
+import os
+import json
+import shlex
+import subprocess
+import logging
+import math
+import tempfile
+from typing import Dict, List, Any, Optional, Tuple
+
+# Auto-framing support
+try:
+    from clip_server.auto_framing import get_auto_framing_for_recipe
+    _HAVE_AUTO_FRAMING = True
+except ImportError:
+    _HAVE_AUTO_FRAMING = False
+    logger.warning("Auto-framing not available - install ultralytics: pip install ultralytics")
+
+logger = logging.getLogger("clip_server.postprocess_vertical")
+logging.getLogger("clip_server.postprocess_vertical").addHandler(logging.NullHandler())
+
+# -----------------------------------------------------------
+# Generic helpers
+# -----------------------------------------------------------
+
+def _run_cmd(cmd: List[str]) -> Tuple[int, str, str]:
+    proc = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+    return proc.returncode, proc.stdout, proc.stderr
+
+def _ffprobe_resolution(path: str) -> Tuple[int, int]:
+    cmd = [
+        "ffprobe","-v","error",
+        "-select_streams","v:0",
+        "-show_entries","stream=width,height",
+        "-of","csv=p=0:s=x",
+        path
+    ]
+    rc,out,err = _run_cmd(cmd)
+    if rc != 0:
+        raise RuntimeError(f"ffprobe failed for {path}: {err.strip()}")
+    w,h = out.strip().split("x")
+    return int(w), int(h)
+
+def _escape_ass_path_for_filter(path: str) -> str:
+    p = path.replace("\\","/")
+    if ":" in p[:3]:
+        p = p.replace(":","\\:",1)
+    return p
+
+def _format_ass_time(sec: float) -> str:
+    total_cs = int(round(sec*100))
+    cs = total_cs % 100
+    s  = (total_cs//100) % 60
+    m  = (total_cs//6000) % 60
+    h  = total_cs//360000
+    return f"{h}:{m:02d}:{s:02d}.{cs:02d}"
+
+def _ass_color(hexcol: str) -> str:
+    h = (hexcol or "#FFFFFF").lstrip("#")
+    if len(h)==6:
+        r,g,b = h[0:2], h[2:4], h[4:6]
+        return f"&H00{b}{g}{r}&"
+    return "&H00FFFFFF&"
+
+def _sanitize_ass_text(s: str) -> str:
+    if s is None: return ""
+    t = str(s).replace("\n"," ").replace("\r"," ")
+    return t.replace("{","\\{").replace("}","\\}").replace(",","\\,")
+
+def _compute_pos_y(value, playresy, default_frac=0.78):
+    if value is None:
+        return int(playresy * default_frac)
+    if isinstance(value,(int,float)):
+        return int(value)
+    val = str(value).strip()
+    if val.endswith("%"):
+        try:
+            return int(playresy * float(val[:-1]) / 100.0)
+        except Exception:
+            return int(playresy * default_frac)
+    try:
+        return int(float(val))
+    except Exception:
+        return int(playresy * default_frac)
+
+def _ensure_trailing_newline(path: str):
+    try:
+        if not os.path.exists(path): return
+        with open(path,"rb") as fh:
+            data=fh.read()
+        if data and not data.endswith(b"\n"):
+            with open(path,"ab") as fa:
+                fa.write(b"\n")
+    except Exception:
+        logger.exception("Failed ensuring newline for %s", path)
+
+def _split_into_n_lines(raw_words: List[str], parts: List[str], n: int=3) -> str:
+    if not raw_words: return ""
+    if len(raw_words)==1: return parts[0]
+    if n<=1: return " ".join(parts)
+    counts=[len(w) for w in raw_words]
+    total=sum(counts) or 1
+    target=max(1,total//n)
+    out=[]; cur=[]; acc=0
+    for wc,p in zip(counts,parts):
+        cur.append(p); acc+=wc
+        if acc>=target and len(out)<n-1:
+            out.append(" ".join(cur)); cur=[]; acc=0
+    if cur: out.append(" ".join(cur))
+    if len(out)>n:
+        out=out[:n-1]+[" ".join(out[n-1:])]
+    return out[0] if len(out)==1 else r"\N".join(out)
+
+# -----------------------------------------------------------
+# Alignment
+# -----------------------------------------------------------
+
+def _resolve_horizontal_alignment(cfg: Dict[str, Any], in_w: int, crop_w: int, video_path: str = None) -> Tuple[int,str]:
+    raw = (cfg.get("format") or cfg.get("frame_x") or cfg.get("crop_align"))
+    if raw is None:
+        return (max(0,(in_w - crop_w)//2),"center(default)")
+    # Handle auto mode
+    if isinstance(raw, str) and str(raw).strip().lower() == "auto":
+        if not _HAVE_AUTO_FRAMING:
+            logger.warning("Auto framing requested but auto_framing module not available")
+            return (max(0,(in_w - crop_w)//2),"center(auto_unavailable)")
+            
+        if not video_path or not os.path.exists(video_path):
+            logger.warning("Auto framing requested but no video path provided - falling back to center")
+            return (max(0,(in_w - crop_w)//2),"center(auto_fallback)")
+        
+        try:
+            auto_pos = get_auto_framing_for_recipe(video_path, cfg)
+            move = max(0, in_w - crop_w)
+            x_offset = int(round(move * auto_pos))
+            logger.info(f"Auto framing: detected position {auto_pos:.3f} -> x_offset {x_offset}")
+            return (x_offset, f"auto(pos={auto_pos:.3f})")
+        except Exception as e:
+            logger.error(f"Auto framing failed: {e} - falling back to center")
+            return (max(0,(in_w - crop_w)//2),"center(auto_error)")
+    
+    if isinstance(raw,(int,float)):
+        val=float(raw)
+        if 0<=val<=1:
+            move=max(0,in_w - crop_w)
+            return (int(round(move*val)), f"fraction:{val}")
+        x=int(round(val))
+        return (max(0,min(x,in_w - crop_w)), f"pixels:{x}")
+    s=str(raw).strip().lower()
+    if s in ("left","l"): return (0,"left")
+    if s in ("right","r"): return (max(0,in_w - crop_w),"right")
+    if s in ("center","c","mid","middle",""): return (max(0,(in_w - crop_w)//2),"center")
+    if s.endswith("%"):
+        try:
+            pct=float(s[:-1]); frac=max(0,min(pct/100.0,1))
+            move=max(0,in_w - crop_w)
+            return (int(round(move*frac)), f"percent:{pct}")
+        except Exception:
+            return (max(0,(in_w - crop_w)//2), f"center(fallback:{s})")
+    try:
+        val=float(s)
+        if 0<=val<=1:
+            move=max(0,in_w - crop_w)
+            return (int(round(move*val)), f"fraction:{val}")
+        x=int(round(val))
+        return (max(0,min(x,in_w - crop_w)), f"pixels:{x}")
+    except Exception:
+        return (max(0,(in_w - crop_w)//2), f"center(fallback:{raw})")
+
+# -----------------------------------------------------------
+# Wide overlay (unchanged core)
+# -----------------------------------------------------------
+
+def _append_overlays_to_ass(ass_path: str, recipe: dict, style: dict):
+    overlays = recipe.get("overlay_queue") or recipe.get("overlays") or []
+    if not overlays: return
+    try:
+        with open(ass_path,"r",encoding="utf-8") as fh: txt=fh.read()
+    except Exception:
+        logger.exception("Cannot read ASS for overlay append"); return
+    styles_idx=txt.find("[V4+ Styles]")
+    events_idx=txt.find("\n[Events]", styles_idx if styles_idx!=-1 else 0)
+    style_lines=[]
+    for i,ov in enumerate(overlays,1):
+        if not isinstance(ov,dict): continue
+        name=f"WOverlay{i}"
+        font=os.path.splitext(os.path.basename(str(ov.get("font") or style.get("font","Arial"))))[0]
+        fs=int(ov.get("font_size") or ov.get("fontsize") or style.get("font_size",48))
+        primary=_ass_color(ov.get("color") or style.get("color","#FFFFFF"))
+        secondary=_ass_color(ov.get("secondary_color") or style.get("secondary_color","#FFDD33"))
+        outline=_ass_color(ov.get("outline_color") or style.get("outline_color","#000000"))
+        back=_ass_color(ov.get("back_color") or style.get("back_color","#00000000"))
+        outline_w=int(ov.get("stroke_width") or ov.get("bord") or style.get("outline",4))
+        shadow=int(ov.get("shadow") or style.get("shadow",2))
+        alignment=int(style.get("alignment",2))
+        margin_v=int(style.get("margin_v",60))
+        style_lines.append(
+            f"Style: {name},{font},{fs},{primary},{secondary},{outline},{back},0,0,0,0,100,100,0,0,1,{outline_w},{shadow},{alignment},20,20,{margin_v},1\n"
+        )
+    if styles_idx!=-1 and events_idx!=-1:
+        fmt_pos=txt.find("\nFormat:", styles_idx, events_idx)
+        if fmt_pos!=-1:
+            nl=txt.find("\n", fmt_pos+1)
+            insert_at=nl+1 if nl!=-1 and nl<events_idx else events_idx
+        else:
+            insert_at=events_idx
+        txt=txt[:insert_at]+"".join(style_lines)+txt[insert_at:]
+        with open(ass_path,"w",encoding="utf-8") as fh: fh.write(txt)
+    _ensure_trailing_newline(ass_path)
+    try:
+        with open(ass_path,"a",encoding="utf-8") as fh:
+            for i,ov in enumerate(overlays,1):
+                if not isinstance(ov,dict): continue
+                name=f"WOverlay{i}"
+                start=float(ov.get("start",0.0)); end=float(ov.get("end",start+5))
+                xexpr=ov.get("x","(main_w-overlay_w)/2")
+                yexpr=ov.get("y","40")
+                tags=[]
+                if ov.get("font"): tags.append(f"\\fn{os.path.splitext(os.path.basename(str(ov.get('font'))))[0]}")
+                if ov.get("font_size"): tags.append(f"\\fs{int(ov.get('font_size'))}")
+                if ov.get("color"): tags.append(f"\\c{_ass_color(ov.get('color'))}")
+                tags.append("\\an5")
+                tags.append(f"\\pos({xexpr},{yexpr})")
+                raw=_sanitize_ass_text(ov.get("text") or "")
+                fh.write(f"Dialogue: 0,{_format_ass_time(start)},{_format_ass_time(end)},{name},,0,0,0,,{{{''.join(tags)}}}{raw}\n")
+    except Exception:
+        logger.exception("Failed writing wide overlay dialogues")
+
+def render_wide_overlay(media_path: str, karaoke_json_path: str, out_path: str,
+                        style: dict, tmp_dir: Optional[str]=None, overwrite: bool=True,
+                        recipe: Optional[dict]=None) -> str:
+    if tmp_dir is None:
+        tmp_dir=os.path.dirname(out_path) or "."
+    with open(karaoke_json_path,"r",encoding="utf-8") as fh:
+        karaoke_json=json.load(fh)
+    ass_path=os.path.join(tmp_dir,"wide_overlay.ass")
+    _make_full_karaoke_ass(karaoke_json, ass_path, style)
+    if recipe and not recipe.get("_skip_overlays_due_to_reframe"):
+        try:
+            _append_overlays_to_ass(ass_path, recipe, style)
+        except Exception:
+            logger.exception("Wide overlay append failed")
+    ass_filter=_escape_ass_path_for_filter(ass_path)
+    cmd=["ffmpeg","-y" if overwrite else "-n","-i",media_path,
+         "-vf",f"ass='{ass_filter}'",
+         "-c:v","libx264","-crf","18","-preset","fast",
+         "-c:a","aac","-b:a","128k", out_path]
+    rc,out,err=_run_cmd(cmd)
+    if rc!=0 or not os.path.exists(out_path):
+        raise RuntimeError(f"Wide overlay burn failed: {err.strip() if err else 'unknown'}")
+    return out_path
+
+# -----------------------------------------------------------
+# Full-video ASS (legacy \k)
+# -----------------------------------------------------------
+
+def _make_full_karaoke_ass(karaoke_json: dict, ass_path: str, style: dict):
+    segs=karaoke_json.get("segments",[]) if karaoke_json else []
+    x=style.get("playresx",1920); y=style.get("playresy",1080)
+    with open(ass_path,"w",encoding="utf-8") as fh:
+        fh.write("[Script Info]\nScriptType: v4.00+\n")
+        fh.write(f"PlayResX: {x}\nPlayResY: {y}\n\n[V4+ Styles]\n")
+        fh.write("Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, "
+                 "Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, "
+                 "Alignment, MarginL, MarginR, MarginV, Encoding\n")
+        font=style.get("font","Arial")
+        fs=int(style.get("font_size",48))
+        primary=_ass_color(style.get("color","#FFFFFF"))
+        secondary=_ass_color(style.get("highlight_color", style.get("secondary_color","#FFDD33")))
+        outline=_ass_color(style.get("outline_color","#000000"))
+        back=_ass_color(style.get("back_color","#00000000"))
+        outline_w=int(style.get("outline",4))
+        bold=1 if style.get("bold") else 0
+        italic=1 if style.get("italic") else 0
+        shadow=int(style.get("shadow",2))
+        alignment=int(style.get("alignment",2))
+        margin_v=int(style.get("margin_v",60))
+        fh.write(f"Style: Default,{font},{fs},{primary},{secondary},{outline},{back},{bold},{italic},0,0,100,100,0,0,1,{outline_w},{shadow},{alignment},20,20,{margin_v},1\n\n")
+        fh.write("[Events]\nFormat: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text\n")
+        pos_x=int(x/2); pos_y=_compute_pos_y(style.get("vertical_pos"), y)
+        for seg in segs:
+            ss=float(seg.get("start",0.0)); ee=float(seg.get("end",ss))
+            words=seg.get("words") or []
+            if not words:
+                txt=_sanitize_ass_text(seg.get("text",""))
+                fh.write(f"Dialogue: 0,{_format_ass_time(ss)},{_format_ass_time(ee)},Default,,0,0,0,,{{\\pos({pos_x},{pos_y})\\an5}}{txt}\n")
+                continue
+            raw=[]; parts=[]
+            for w in words:
+                wt=(w.get("word") or w.get("text") or "").strip()
+                if not wt: continue
+                ws=float(w.get("start",ss)); we=float(w.get("end",ws))
+                dur_cs=max(1,int(round((we-ws)*100)))
+                raw.append(wt)
+                parts.append(f"{{\\k{dur_cs}}}{_sanitize_ass_text(wt)}")
+            body=_split_into_n_lines(raw,parts,3)
+            fh.write(f"Dialogue: 0,{_format_ass_time(ss)},{_format_ass_time(ee)},Default,,0,0,0,,{{\\pos({pos_x},{pos_y})\\an5}}{body}\n")
+
+# -----------------------------------------------------------
+# Current-word / overlay karaoke (clip)
+# -----------------------------------------------------------
+
+def _make_clip_karaoke_ass(
+    karaoke_json: dict,
+    out_path: str,
+    style: dict,
+    clip_start: float,
+    clip_end: float
+):
+    """
+    build=current_word_pop_v1
+
+    highlight_mode:
+      - "current-word-pop"  : Only the CURRENT word gets highlight_color + scale pop + optional thicker border.
+      - (unset / other)     : Legacy behavior (segment \\k karaoke or plain lines).
+
+    Keys used for pop mode:
+      highlight_color, color
+      highlight_scale (percentage, e.g. 135)
+      highlight_in_ms, highlight_out_ms
+      highlight_border (optional, overrides outline just for highlighted word)
+      word_wrap_chars, max_line_duration
+
+    Implementation:
+      Produces one Dialogue line *per word* (covering that word's time window)
+      containing the entire sentence (group) where:
+        - Past/future words: base color
+        - Current word: highlight color + scale animation + (optional) border override
+      This avoids duplicate baseline layers and cumulative color sweeps.
+    """
+    logger.info("LOADED NEW _make_clip_karaoke_ass build=current_word_pop_v1 window=%.2f->%.2f highlight_mode=%s",
+                clip_start, clip_end, style.get("highlight_mode"))
+
+    segs = karaoke_json.get("segments", []) if karaoke_json else []
+    highlight_mode = (style.get("highlight_mode") or "").lower()
+
+    playresx = style.get("playresx", 1080)
+    playresy = style.get("playresy", 1920)
+
+    # Base style components
+    font         = style.get("font", "Arial")
+    fs           = int(style.get("font_size", 56))
+    primary_hex  = style.get("color", "#FFFFFF")
+    highlight_hex= style.get("highlight_color", style.get("secondary_color", "#FFDD33"))
+    outline_hex  = style.get("outline_color", "#000000")
+    back_hex     = style.get("back_color", "#00000000")
+    outline_w    = int(style.get("outline", 4))
+    bold         = 1 if style.get("bold") else 0
+    italic       = 1 if style.get("italic") else 0
+    shadow       = int(style.get("shadow", 2))
+    margin_v     = int(style.get("margin_v", 120))
+    alignment    = int(style.get("alignment", 5))
+
+    # Converted ASS colors
+    primary   = _ass_color(primary_hex)
+    highlight = _ass_color(highlight_hex)
+    outline   = _ass_color(outline_hex)
+    back      = _ass_color(back_hex)
+
+    # Pop config
+    wrap_chars        = int(style.get("word_wrap_chars", 40))
+    max_line_duration = float(style.get("max_line_duration", 2.5))
+    highlight_scale   = float(style.get("highlight_scale", 110.0))
+    highlight_in_ms   = int(style.get("highlight_in_ms", 90))
+    highlight_out_ms  = int(style.get("highlight_out_ms", 90))
+    highlight_border  = style.get("highlight_border")  # optional (int)
+    segment_tolerance = float(style.get("segment_tolerance", 0.25))
+    strategy          = (style.get("clip_subtitle_strategy") or "auto").lower()
+
+    header = [
+        "[Script Info]",
+        "ScriptType: v4.00+",
+        f"PlayResX: {playresx}",
+        f"PlayResY: {playresy}",
+        "ScaledBorderAndShadow: yes",
+        "",
+        "[V4+ Styles]",
+        "Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, "
+        "Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, "
+        "Alignment, MarginL, MarginR, MarginV, Encoding",
+        f"Style: Default,{font},{fs},{primary},{highlight},{outline},{back},{bold},{italic},0,0,100,100,0,0,1,{outline_w},{shadow},{alignment},20,20,{margin_v},1",
+        "",
+        "[Events]",
+        "Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text"
+    ]
+    lines: List[str] = []
+
+    def _center_pos():
+        return (int(playresx / 2), _compute_pos_y(style.get("vertical_pos"), playresy))
+
+    # ------------- CURRENT WORD POP MODE -------------
+    if highlight_mode == "current-word-pop":
+        # Flatten words that intersect the clip window
+        flat = []
+        for seg in segs:
+            for w in seg.get("words") or []:
+                try:
+                    ws = float(w.get("start", 0)); we = float(w.get("end", ws))
+                except Exception:
+                    continue
+                if we < clip_start or ws > clip_end:
+                    continue
+                mid = (ws + we)/2
+                if not (clip_start <= mid <= clip_end or (ws <= clip_end and we >= clip_start)):
+                    continue
+                txt = w.get("word") or w.get("text")
+                if txt:
+                    flat.append({"start": max(ws, clip_start), "end": min(we, clip_end), "text": txt})
+        flat.sort(key=lambda d: d["start"])
+
+        if not flat:
+            logger.warning("No words for current-word-pop window %.2f->%.2f", clip_start, clip_end)
+        else:
+            # Group into lines by char count / duration
+            groups = []
+            cur = []
+            cur_start = None
+            last_end = None
+            chars = 0
+            for w in flat:
+                if cur_start is None:
+                    cur_start = w["start"]
+                proposed = chars + len(w["text"]) + (1 if chars else 0)
+                dur = w["end"] - cur_start
+                if proposed > wrap_chars or dur > max_line_duration:
+                    if cur:
+                        groups.append((cur_start, last_end, list(cur)))
+                    cur = []
+                    cur_start = w["start"]
+                    last_end = None
+                    chars = 0
+                cur.append(w)
+                last_end = w["end"]
+                chars += len(w["text"]) + (1 if chars else 0)
+            if cur:
+                groups.append((cur_start, last_end, cur))
+
+            bx, by = _center_pos()
+
+            # Build per-word Dialogue lines
+            for (gs, ge, words) in groups:
+                if not words:
+                    continue
+                tokens = [ _sanitize_ass_text(w["text"]) for w in words ]
+                # For each word produce a line active only during that word
+                for idx, wd in enumerate(words):
+                    ws_rel = wd["start"] - clip_start
+                    we_rel = wd["end"] - clip_start
+                    word_dur = max(0.01, wd["end"] - wd["start"])
+
+                    # Build text where only tokens[idx] is highlighted
+                    out_parts = []
+                    for j, tok in enumerate(tokens):
+                        if j == idx:
+                            # Animated highlight
+                            anim_in  = min(highlight_in_ms/1000.0, word_dur/2)
+                            anim_out_start = max(0.0, word_dur - highlight_out_ms/1000.0)
+                            # Build highlight token
+                            border_tag_start = f"\\bord{int(highlight_border)}" if highlight_border else ""
+                            border_tag_end   = f"\\bord{outline_w}" if highlight_border else ""
+                            # Start at scale 100
+                            part = "{"
+                            part += f"\\c{highlight}{border_tag_start}\\fscx100\\fscy100"
+                            if anim_in > 0:
+                                part += f"\\t(0,{anim_in},\\fscx{int(highlight_scale)}\\fscy{int(highlight_scale)})"
+                            if anim_out_start > anim_in:
+                                # Animate back to 100 near end
+                                part += f"\\t({anim_out_start},{word_dur},\\fscx100\\fscy100{border_tag_start and border_tag_end})"
+                            part += "}" + tok + "{"
+                            # Revert color + border + scale
+                            part += f"\\c{primary}\\fscx100\\fscy100"
+                            if highlight_border:
+                                part += f"\\bord{outline_w}"
+                            part += "}"
+                            out_parts.append(part)
+                        else:
+                            out_parts.append(tok)
+                    line_text = " ".join(out_parts)
+                    lines.append(
+                        f"Dialogue: 0,{_format_ass_time(ws_rel)},{_format_ass_time(we_rel)},Default,,0,0,0,,{{\\pos({bx},{by})\\an5}}{line_text}"
+                    )
+
+        if not lines:
+            # fallback
+            lines.append(f"Dialogue: 0,0:00:00.00,{_format_ass_time(max(0.01, clip_end-clip_start))},Default,,0,0,0,,(no transcript)")
+        with open(out_path, "w", encoding="utf-8") as fh:
+            fh.write("\n".join(header + lines) + "\n")
+        logger.info("ASS DEBUG (current-word-pop) %s Dialogue lines=%d",
+                    out_path, sum(1 for l in lines if l.startswith("Dialogue:")))
+        return
+
+    # ------------- LEGACY PATH (if highlight_mode not 'current-word-pop') -------------
+    # Segment-based \\k karaoke for intersection
+    bx, by = _center_pos()
+    seg_lines = 0
+    for seg in segs:
+        try:
+            ss = float(seg.get("start", 0)); ee = float(seg.get("end", ss))
+        except Exception:
+            continue
+        if (ee + segment_tolerance) < clip_start or (ss - segment_tolerance) > clip_end:
+            continue
+        s = max(ss, clip_start); e = min(ee, clip_end)
+        if e <= s:
+            continue
+        words = seg.get("words") or []
+        if not words:
+            raw = _sanitize_ass_text(seg.get("text",""))
+            if raw:
+                lines.append(f"Dialogue: 0,{_format_ass_time(s-clip_start)},{_format_ass_time(e-clip_start)},Default,,0,0,0,,{{\\pos({bx},{by})\\an5}}{raw}")
+                seg_lines += 1
+            continue
+        raw_words = []
+        parts = []
+        for w in words:
+            wt = (w.get("word") or w.get("text") or "").strip()
+            if not wt: continue
+            ws = float(w.get("start", ss)); we = float(w.get("end", ws))
+            if we < clip_start or ws > clip_end: continue
+            raw_words.append(wt)
+            dur_cs = max(1, int(round((we-ws)*100)))
+            parts.append(f"{{\\k{dur_cs}}}{_sanitize_ass_text(wt)}")
+        if parts:
+            body = _split_into_n_lines(raw_words, parts, 3)
+            lines.append(f"Dialogue: 0,{_format_ass_time(s-clip_start)},{_format_ass_time(e-clip_start)},Default,,0,0,0,,{{\\pos({bx},{by})\\an5}}{body}")
+            seg_lines += 1
+
+    if not lines:
+        lines.append(f"Dialogue: 0,0:00:00.00,{_format_ass_time(max(0.01, clip_end-clip_start))},Default,,0,0,0,,(no transcript)")
+
+    with open(out_path,"w",encoding="utf-8") as fh:
+        fh.write("\n".join(header + lines) + "\n")
+    logger.info("ASS DEBUG (legacy or fallback) %s Dialogue lines=%d", out_path,
+                sum(1 for l in lines if l.startswith("Dialogue:")))
+
+# -----------------------------------------------------------
+# Overlay injection for vertical clips
+# -----------------------------------------------------------
+
+def _append_clip_overlays_to_ass(ass_path: str, overlay_list: list, style: dict,
+                                 playresx: int, playresy: int):
+    if not overlay_list: return
+    try:
+        with open(ass_path,"r",encoding="utf-8") as fh: txt=fh.read()
+        styles_idx=txt.find("[V4+ Styles]")
+        events_idx=txt.find("\n[Events]", styles_idx if styles_idx!=-1 else 0)
+        default_fs=int(style.get("font_size",48))
+        style_lines=[]
+        def name_from_font(val):
+            if not val: return None
+            try: return os.path.splitext(os.path.basename(str(val)))[0]
+            except Exception: return None
+        for i,ov in enumerate(overlay_list,1):
+            if not isinstance(ov,dict): continue
+            sname=f"Overlay{i}"
+            fam=name_from_font(ov.get("font")) or name_from_font(style.get("font")) or "Arial"
+            fs=int(ov.get("font_size") or ov.get("fontsize") or default_fs)
+            primary=_ass_color(ov.get("color") or style.get("color","#FFFFFF"))
+            secondary=_ass_color(ov.get("secondary_color") or style.get("secondary_color","#FFDD33"))
+            outline=_ass_color(ov.get("outline_color") or style.get("outline_color","#000000"))
+            back=_ass_color(ov.get("back_color") or style.get("back_color","#00000000"))
+            outline_w=int(ov.get("stroke_width") or ov.get("bord") or style.get("outline",4))
+            shadow=int(ov.get("shadow") or style.get("shadow",2))
+            alignment=int(style.get("alignment",5))
+            margin_v=int(style.get("margin_v",10))
+            style_lines.append(
+                f"Style: {sname},{fam},{fs},{primary},{secondary},{outline},{back},0,0,0,0,100,100,0,0,1,{outline_w},{shadow},{alignment},20,20,{margin_v},1\n"
+            )
+        if styles_idx!=-1 and events_idx!=-1:
+            fmt=txt.find("\nFormat:", styles_idx, events_idx)
+            if fmt!=-1:
+                nl=txt.find("\n", fmt+1)
+                insert_at=nl+1 if nl!=-1 and nl<events_idx else events_idx
+            else:
+                insert_at=events_idx
+            txt=txt[:insert_at]+"".join(style_lines)+txt[insert_at:]
+            with open(ass_path,"w",encoding="utf-8") as fh: fh.write(txt)
+        _ensure_trailing_newline(ass_path)
+        with open(ass_path,"a",encoding="utf-8") as fh:
+            for i,ov in enumerate(overlay_list,1):
+                if not isinstance(ov,dict): continue
+                start=float(ov.get("start",0)); end=float(ov.get("end",start+5))
+                x=_overlay_pos_x_from_value(ov.get("x"), playresx)
+                y=_compute_pos_y(ov.get("y"), playresy, 0.08)
+                tags=["\\an5", f"\\pos({x},{y})"]
+                if ov.get("font_size"): tags.append(f"\\fs{int(ov.get('font_size'))}")
+                if ov.get("color"): tags.append(f"\\c{_ass_color(ov.get('color'))}")
+                effect=str(ov.get("effect","")).lower()
+                raw=_sanitize_ass_text(ov.get("text") or ov.get("title") or "")
+                if not raw: continue
+                if effect=="typewriter":
+                    text=raw; total=len(text); total_dur=max(0.01,end-start)
+                    speed=float(ov.get("speed",25))
+                    frames=min(int(math.ceil(total_dur*speed)),200)
+                    step=max(1,int(math.ceil(total/frames)))
+                    produced=0; idxc=0
+                    while idxc<total:
+                        idxc=min(total, idxc+step)
+                        slice_text=text[:idxc]
+                        t0=start + produced*(total_dur/frames)
+                        t1=end if produced==frames-1 else (start + (produced+1)*(total_dur/frames))
+                        fh.write(f"Dialogue: 0,{_format_ass_time(t0)},{_format_ass_time(t1)},Overlay{i},,0,0,0,,{{{''.join(tags)}}}{slice_text}\n")
+                        produced+=1
+                else:
+                    fh.write(f"Dialogue: 0,{_format_ass_time(start)},{_format_ass_time(end)},Overlay{i},,0,0,0,,{{{''.join(tags)}}}{raw}\n")
+        ov_count=sum(1 for l in open(ass_path,"r",encoding="utf-8") if l.startswith("Dialogue:") and "Overlay" in l)
+        logger.info("ASS DEBUG (overlay injection) %s overlay_dialogue_lines=%d", ass_path, ov_count)
+    except Exception:
+        logger.exception("Overlay injection failed")
+
+def _overlay_pos_x_from_value(xval, playresx):
+    if xval is None: return playresx//2
+    if isinstance(xval,(int,float)): return int(xval)
+    s=str(xval).lower()
+    if "center" in s or "main_w" in s or "overlay_w" in s or "/" in s:
+        return playresx//2
+    try: return int(float(s))
+    except Exception: return playresx//2
+
+# -----------------------------------------------------------
+# Vertical clip processing
+# -----------------------------------------------------------
+
+def process_vertical_clips(input_video_path: str, recipe: Dict[str, Any], processed_dir: str,
+                           tmp_dir: Optional[str]=None, overwrite: bool=False,
+                           karaoke_json_path: Optional[str]=None) -> Dict[str, Any]:
+    logger.info("postprocess_vertical: per-clip alignment pipeline start (build=framing_join_wordfallback_v4_cwscale)")
+    if tmp_dir is None: tmp_dir=os.path.dirname(input_video_path) or "."
+    os.makedirs(processed_dir, exist_ok=True)
+    in_w,in_h=_ffprobe_resolution(input_video_path)
+
+    vertical_cfg_global=recipe.get("vertical",{}) or {}
+    tgt=vertical_cfg_global.get("target",{"w":1080,"h":1920})
+    tw=int(tgt.get("w",1080)); th=int(tgt.get("h",1920))
+    aspect=tw/th
+    crop_h=in_h; crop_w=int(round(crop_h * aspect))
+    if crop_w>in_w:
+        crop_w=in_w; crop_h=int(round(crop_w / aspect))
+    y=max(0,(in_h - crop_h)//2)
+    global_x, global_align=_resolve_horizontal_alignment(vertical_cfg_global, in_w, crop_w, input_video_path)
+    logger.info("Global vertical crop baseline: crop_w=%d crop_h=%d x=%d y=%d target=%dx%d alignment=%s",
+                crop_w,crop_h,global_x,y,tw,th,global_align)
+
+    karaoke_json=None
+    if karaoke_json_path and os.path.exists(karaoke_json_path):
+        with open(karaoke_json_path,"r",encoding="utf-8") as fh:
+            karaoke_json=json.load(fh)
+        logger.info("Loaded karaoke JSON (%d bytes)", os.path.getsize(karaoke_json_path))
+
+    raw_clips=recipe.get("clips",[]) or [{"id":"full","start":0,"end":None}]
+    clips_out=[]
+
+    def _parse_t(ts):
+        if ts is None: return 0.0
+        if isinstance(ts,(int,float)): return float(ts)
+        s=str(ts).strip()
+        if ":" in s:
+            parts=list(reversed([p.strip() for p in s.split(":")]))
+            mul=1.0; total=0.0
+            for p in parts:
+                total+=float(p)*mul; mul*=60.0
+            return total
+        return float(s)
+
+    for idx,item in enumerate(raw_clips,1):
+        clip_id=item.get("id") or f"clip_{idx}"
+        start_s=_parse_t(item.get("start",0))
+        end_raw=item.get("end")
+        end_s=_parse_t(end_raw) if end_raw is not None else None
+        if end_s is None:
+            try:
+                rc,out,err=_run_cmd(["ffprobe","-v","error","-show_entries","format=duration","-of","default=noprint_wrappers=1:nokey=1",input_video_path])
+                end_s = float(out.strip()) if rc==0 else start_s+30.0
+            except Exception:
+                end_s=start_s+30.0
+        duration=end_s - start_s
+        if duration<=0:
+            logger.warning("Clip %s negative/zero duration -> skip", clip_id)
+            continue
+
+        clip_vertical=item.get("vertical",{}) or {}
+        clip_align_cfg={}
+        for k in ("format","frame_x","crop_align"):
+            if k in clip_vertical: clip_align_cfg[k]=clip_vertical[k]
+        for k in ("format","frame_x","crop_align"):
+            if k in item and k not in clip_align_cfg:
+                clip_align_cfg[k]=item[k]
+        if clip_align_cfg:
+            x_clip, align_clip = _resolve_horizontal_alignment(clip_align_cfg, in_w, crop_w, input_video_path)
+        else:
+            x_clip, align_clip = global_x, global_align
+        logger.info("Clip %s alignment resolved: mode=%s x=%d (global=%s)", clip_id, align_clip, x_clip, global_align)
+
+        ass_path=None
+        if karaoke_json:
+            ass_path=os.path.join(tmp_dir, f"{clip_id}.ass")
+            style={
+                "font": recipe.get("subtitles",{}).get("font", recipe.get("subtitles",{}).get("font_path","Arial")),
+                "font_size": recipe.get("subtitles",{}).get("font_size",72),
+                "color": recipe.get("subtitles",{}).get("color","#FFFFFF"),
+                "highlight_color": recipe.get("subtitles",{}).get("highlight_color") or recipe.get("subtitles",{}).get("secondary_color"),
+                "secondary_color": recipe.get("subtitles",{}).get("secondary_color") or recipe.get("subtitles",{}).get("highlight_color"),
+                "outline_color": recipe.get("subtitles",{}).get("outline_color","#000000"),
+                "outline": recipe.get("subtitles",{}).get("outline",4),
+                "margin_v": recipe.get("subtitles",{}).get("margin_v",120),
+                "playresx": tw,
+                "playresy": th
+            }
+            try:
+                overrides=recipe.get("subtitles",{}).get("ass_style",{}) or {}
+                if isinstance(overrides,dict): style.update(overrides)
+            except Exception:
+                logger.warning("Invalid ass_style override for clip %s", clip_id)
+
+            # Normalize highlight/secondary
+            if not style.get("highlight_color") and style.get("secondary_color"):
+                style["highlight_color"]=style["secondary_color"]
+            if not style.get("secondary_color") and style.get("highlight_color"):
+                style["secondary_color"]=style["highlight_color"]
+
+            subs_cfg=recipe.get("subtitles",{}) or {}
+            # Strategy keys
+            for _k in ("clip_subtitle_strategy","word_wrap_chars","max_line_duration","min_words_line","segment_tolerance"):
+                if _k in subs_cfg: style[_k]=subs_cfg[_k]
+            # New highlight + scaling keys
+            for _k in ("highlight_mode","highlight_scale","highlight_in_ms","highlight_out_ms",
+                       "karaoke_speed_scale","karaoke_min_word_ms","vertical_pos"):
+                if _k in subs_cfg: style[_k]=subs_cfg[_k]
+
+            logger.info("STYLE COLOR clip %s primary=%s highlight=%s secondary=%s outline=%s highlight_mode=%s",
+                        clip_id, style.get("color"), style.get("highlight_color"),
+                        style.get("secondary_color"), style.get("outline_color"),
+                        style.get("highlight_mode"))
+
+            try:
+                _make_clip_karaoke_ass(karaoke_json, ass_path, style, clip_start=start_s, clip_end=end_s)
+            except Exception:
+                logger.exception("Failed clip ASS build %s", clip_id)
+                ass_path=None
+
+            if ass_path and os.path.exists(ass_path):
+                dlg_count=sum(1 for l in open(ass_path,"r",encoding="utf-8") if l.startswith("Dialogue:"))
+                if dlg_count==0:
+                    with open(ass_path,"a",encoding="utf-8") as fh:
+                        fh.write(f"Dialogue: 0,0:00:00.00,{_format_ass_time(duration)},Default,,0,0,0,,(no transcript)\n")
+                    logger.warning("No subtitles for %s -> inserted fallback", clip_id)
+
+            if ass_path and (recipe.get("_no_wide_overlay") or recipe.get("_skip_overlays_due_to_reframe")):
+                try:
+                    clip_overlays=item.get("overlay_instructions",[])
+                    if clip_overlays:
+                        _append_clip_overlays_to_ass(ass_path, clip_overlays, style, playresx=tw, playresy=th)
+                        logger.info("Injected %d overlay(s) into clip %s", len(clip_overlays), clip_id)
+                except Exception:
+                    logger.exception("Overlay injection failed %s", clip_id)
+
+        # Encode
+        out_path=os.path.join(processed_dir, f"{clip_id}_vertical.mp4")
+        if os.path.exists(out_path) and not overwrite:
+            logger.info("Skipping encode (exists) for %s", clip_id)
+        else:
+            ss_ts=f"{int(start_s//3600):02d}:{int((start_s%3600)//60):02d}:{(start_s%60):06.3f}"
+            dur_ts=f"{duration:.3f}"
+            crop_filter=f"crop={crop_w}:{crop_h}:{x_clip}:{y},scale={tw}:{th}"
+            base_cmd=["ffmpeg","-y" if overwrite else "-n","-ss",ss_ts,"-i",input_video_path,"-t",dur_ts]
+            used_ass=False
+            if ass_path and os.path.exists(ass_path):
+                ap=_escape_ass_path_for_filter(ass_path)
+                vf=crop_filter + f",ass='{ap}'"
+                cmd=base_cmd+["-vf",vf,"-c:v","libx264","-crf","18","-preset","fast","-c:a","aac","-b:a","128k",out_path]
+                logger.info("FFmpeg (ASS) clip %s: %s", clip_id, " ".join(shlex.quote(c) for c in cmd))
+                rc,out,err=_run_cmd(cmd)
+                if rc==0: used_ass=True
+                else: logger.error("ffmpeg ASS failed clip %s: %s", clip_id, err.strip())
+            if not used_ass:
+                cmd2=base_cmd+["-vf",crop_filter,"-c:v","libx264","-crf","18","-preset","fast","-c:a","aac","-b:a","128k",out_path]
+                logger.info("FFmpeg (no ASS) clip %s: %s", clip_id, " ".join(shlex.quote(c) for c in cmd2))
+                rc2,out2,err2=_run_cmd(cmd2)
+                if rc2!=0:
+                    raise RuntimeError(f"ffmpeg encode failed for clip {clip_id}: {err2.strip()}")
+
+        clips_out.append({
+            "id":clip_id,
+            "output":os.path.abspath(out_path),
+            "start":start_s,
+            "end":end_s,
+            "duration":duration,
+            "crop":{
+                "x":x_clip,"y":y,"w":crop_w,"h":crop_h,
+                "alignment_mode_global":global_align,
+                "alignment_mode_clip":align_clip
+            }
+        })
+
+    manifest={
+        "source":input_video_path,
+        "processed_dir":os.path.abspath(processed_dir),
+        "alignment_mode_global":global_align,
+        "clips":clips_out
+    }
+    return manifest
+
+# -----------------------------------------------------------
+# Joins
+# -----------------------------------------------------------
+
+def _join_clips_group(group_spec: dict, manifest: dict, processed_dir: str,
+                      overwrite: bool=False) -> Optional[dict]:
+    gid=group_spec.get("id")
+    cids=group_spec.get("clips") or []
+    if not gid or not cids:
+        logger.warning("Join group missing id or clips"); return None
+    transition=(group_spec.get("transition") or "none").lower()
+    out_name=group_spec.get("output") or f"{gid}.mp4"
+    out_path=os.path.join(processed_dir,out_name)
+    clip_map={c["id"]:c["output"] for c in manifest.get("clips",[]) if c.get("output")}
+    ordered=[]; missing=[]
+    for cid in cids:
+        p=clip_map.get(cid)
+        if p and os.path.exists(p): ordered.append(p)
+        else: missing.append(cid)
+    if missing:
+        logger.warning("Join group %s skipped missing=%s", gid, missing); return None
+    if len(ordered)==1:
+        import shutil
+        if (not os.path.exists(out_path)) or overwrite:
+            shutil.copy2(ordered[0], out_path)
+        return {"id":gid,"output":os.path.abspath(out_path),"clips":cids,"transition":transition,"mode":"single"}
+    if transition!="none":
+        logger.warning("Transition '%s' not implemented; using concat", transition)
+    list_file=None
+    try:
+        fd,list_file=tempfile.mkstemp(prefix=f"join_{gid}_",suffix=".txt"); os.close(fd)
+        with open(list_file,"w",encoding="utf-8") as lf:
+            for p in ordered:
+                lf.write(f"file '{p.replace('\\','/')}'\n")
+        cmd=["ffmpeg","-y" if overwrite else "-n","-f","concat","-safe","0","-i",list_file,"-c","copy",out_path]
+        rc,out,err=_run_cmd(cmd)
+        if rc!=0 or not os.path.exists(out_path):
+            cmd2=["ffmpeg","-y" if overwrite else "-n","-f","concat","-safe","0","-i",list_file,
+                  "-c:v","libx264","-crf","18","-preset","fast","-c:a","aac","-b:a","128k", out_path]
+            rc2,out2,err2=_run_cmd(cmd2)
+            if rc2!=0 or not os.path.exists(out_path):
+                logger.error("Join re-encode failed %s", err2.strip()); return None
+            mode="concat-reencode"
+        else:
+            mode="concat-copy"
+        return {"id":gid,"output":os.path.abspath(out_path),"clips":cids,"transition":"none","mode":mode}
+    finally:
+        if list_file and os.path.exists(list_file):
+            try: os.remove(list_file)
+            except Exception: pass
+
+# -----------------------------------------------------------
+# Orchestrator
+# -----------------------------------------------------------
+
+def run_postprocess_for_job(tmp_overlay_path: str, recipe: Dict[str, Any], job_tmp_dir: str,
+                            processed_dir: str, karaoke_json_path: Optional[str]=None,
+                            overwrite: bool=False) -> Dict[str, Any]:
+    logger.info("Postprocessing vertical clips for %s", tmp_overlay_path)
+    manifest=process_vertical_clips(
+        tmp_overlay_path, recipe, processed_dir,
+        tmp_dir=job_tmp_dir, overwrite=overwrite,
+        karaoke_json_path=karaoke_json_path
+    )
+    joins_spec=recipe.get("joins") or recipe.get("postprocess",{}).get("join_groups") or []
+    if joins_spec:
+        joined=[]
+        for g in joins_spec:
+            j=_join_clips_group(g, manifest, processed_dir, overwrite=True)
+            if j: joined.append(j)
+        if joined:
+            manifest["joins"]=joined
+            logger.info("Created %d joined output(s)", len(joined))
+            primary_join_id=recipe.get("postprocess",{}).get("primary_join_id")
+            if primary_join_id:
+                match=next((h for h in joined if h["id"]==primary_join_id), None)
+                if match:
+                    manifest["primary_join_output"]=match["output"]
+    logger.info("Postprocessing complete; produced %d clips%s",
+                len(manifest["clips"]),
+                f" + {len(manifest.get('joins',[]))} join(s)" if manifest.get("joins") else "")
+    return manifest

@@ -1,0 +1,35 @@
+{
+  "job_id": "join_test_short",
+  "recipe": {
+    "media_url": "C:\\Users\\mryej\\Documents\\Python\\Marketing tools\\Clip Server\\clips\\U4ppmcUWAAM.mp4",
+    "vertical": {
+      "target": {
+        "w": 1080,
+        "h": 1920
+      }
+    },
+    "clips": [
+      {
+        "id": "test1",
+        "start": 130,
+        "end": 135,
+        "format": "center"
+      },
+      {
+        "id": "test2",
+        "start": 140,
+        "end": 145,
+        "format": "center"
+      }
+    ],
+    "joins": [
+      {
+        "id": "combined",
+        "clips": [
+          "test1",
+          "test2"
+        ]
+      }
+    ]
+  }
+}

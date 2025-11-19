@@ -1,0 +1,89 @@
+{
+  "job_id": "0a8c20fb",
+  "recipe": {
+    "media_url": "https://www.youtube.com/watch?v=RiSf0BBvSok&t=124s",
+    "debug_boundaries": false,
+    "vertical": {
+      "format": "auto",
+      "target": { "w": 1080, "h": 1920 }
+    },
+    "clips": [
+      {
+        "id": "clip01",
+        "start": 506.99,
+        "end": 526.905,
+        "alt_start": 506.99,
+        "alt_end": 526.905
+      },
+      {
+        "id": "clip02",
+        "start": 3453.803,
+        "end": 3462.137,
+        "alt_start": 3453.803,
+        "alt_end": 3462.137
+      },
+      {
+        "id": "clip03",
+        "start": 67.583,
+        "end": 73.99,
+        "alt_start": 67.583,
+        "alt_end": 73.99
+      }
+    ],
+    "overlays": [
+      {
+        "clip_id": "clip01",
+        "type": "text",
+        "text": "🛢️ Fuel tips to protect your engine this winter",
+        "start": 0.5,
+        "end": 5.0,
+        "x": "center",
+        "y": "top"
+      },
+      {
+        "clip_id": "clip02",
+        "type": "text",
+        "text": "🧰 Always use OEM parts — here’s why",
+        "start": 0.5,
+        "end": 5.0,
+        "x": "center",
+        "y": "top"
+      },
+      {
+        "clip_id": "clip03",
+        "type": "text",
+        "text": "🔥 Heated grips, headlight, steerable drive — PowerMax 826",
+        "start": 0.5,
+        "end": 5.0,
+        "x": "center",
+        "y": "top"
+      }
+    ],
+    "subtitles": {
+      "font": "Inter-Bold",
+      "font_size": 54,
+      "color": "#FFFFFF",
+      "highlight_color": "#FF2A2A",
+      "outline_color": "#000000",
+      "outline": 10,
+      "highlight_mode": "current-word-pop",
+      "highlight_scale": 135,
+      "highlight_border": 14,
+      "highlight_in_ms": 90,
+      "highlight_out_ms": 90,
+      "word_window_size": 5
+    },
+    "join_groups": [
+      {
+        "id": "complete_video",
+        "clips": ["clip01", "clip02", "clip03"],
+        "output": "final_joined.mp4"
+      }
+    ],
+    "postprocess": {
+      "run_vertical": true,
+      "render_subtitles_vertical": true,
+      "normalize_audio": true
+    }
+  }
+}

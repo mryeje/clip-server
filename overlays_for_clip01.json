@@ -1,0 +1,22 @@
+[
+  {
+    "type": "static",
+    "text": "HOOK",
+    "start": 10.2,
+    "end": 22.7,
+    "font": "C:\\Windows\\Fonts\\Inter-Bold.ttf",
+    "fontsize": 320,
+    "stroke_width": 14,
+    "x": "(main_w-overlay_w)/2",
+    "y": "10"
+  },
+  {
+    "type": "image",
+    "path": "C:\\Users\\mryej\\Documents\\Python\\Marketing tools\\Clip Server\\assets\\twemoji\\1f525.png",
+    "start": 10.2,
+    "end": 22.7,
+    "x": "(main_w-overlay_w)/2+220",
+    "y": "10",
+    "scale": 120
+  }
+]

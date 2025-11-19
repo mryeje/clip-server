@@ -1,0 +1,66 @@
+================================================================================
+CLIP BOUNDARY ANALYSIS
+================================================================================
+
+📊 Summary:
+  Clip Duration: 52.9s (6 segments)
+  Clip Range: 0.03s - 52.95s
+  Context Window: 252.6s (47 segments)
+  Context Range: 3098.64s - 3351.27s
+
+🔍 Analysis:
+  Excluded BEFORE clip: 20 segments (3098.64s - 3199.12s)
+  Included IN clip: 7 segments (3199.14s - 3252.89s)
+  Excluded AFTER clip: 20 segments (3256.76s - 3351.27s)
+
+================================================================================
+
+│ [3098.64s - 3101.09s] ⬅️  BEFORE   If it is a steerable machine,
+│ [3103.09s - 3105.57s] ⬅️  BEFORE   Little story, I was out of town.
+│ [3105.65s - 3113.34s] ⬅️  BEFORE   My wife had to use our large snow blower to clear a large snow, and I didn't tell her anything about the steering mechanisms, the little triggers underneath.
+│ [3113.43s - 3120.09s] ⬅️  BEFORE   And she said, boy, this thing's really kind of a beast at the end of the driveway to get turned around and stuff.
+│ [3120.11s - 3122.18s] ⬅️  BEFORE   Like, wow, it's got power steering on it.
+│ [3122.22s - 3122.94s] ⬅️  BEFORE   I don't know why.
+│ [3123.88s - 3124.74s] ⬅️  BEFORE   What are you talking about?
+│ [3124.90s - 3131.51s] ⬅️  BEFORE   So I mean, it's being familiar with the machine as well and what they have.
+│ [3131.81s - 3133.53s] ⬅️  BEFORE   Yeah, and that's a good point.
+│ [3133.61s - 3145.69s] ⬅️  BEFORE   And as far as what age, you know, everybody's different as far as their comfort level and intelligence level as far as running a piece of equipment.
+│ [3146.35s - 3151.56s] ⬅️  BEFORE   These machines and most powered snowblowers, you know, have reverse gears as well.
+│ [3152.46s - 3158.07s] ⬅️  BEFORE   And, you know, you have to be aware that when you put it in reverse and it's got a pretty hefty engine on it.
+│ [3158.30s - 3168.14s] ⬅️  BEFORE   Yeah, they're set up not to go super fast in reverse, but if you're not familiar and not aware of what's going to happen, you can get yourself in some awkward spots.
+│ [3168.16s - 3169.54s] ⬅️  BEFORE   Yeah, and it is still a piece of equipment.
+│ [3169.56s - 3175.93s] ⬅️  BEFORE   It's a piece of equipment, and it has a lot of safety features on it, but it is a piece of equipment.
+│ [3176.21s - 3180.76s] ⬅️  BEFORE   And yeah, you have to figure out where they're at and their abilities.
+│ [3181.46s - 3183.16s] ⬅️  BEFORE   Exactly, exactly.
+│ [3183.80s - 3185.68s] ⬅️  BEFORE   So we're getting close, Sarah?
+│ [3185.70s - 3186.35s] ⬅️  BEFORE   Yeah.
+│ [3186.37s - 3199.12s] ⬅️  BEFORE   I know if anyone's joined from the beginning, this will be some repeat information, but some new, since we get lots of questions on the topic, I thought we'd circle back and talk about fuel one more time.
+╔══════════════════════════════════════════════════════════════════════════════
+┃ [3199.14s - 3208.51s] ✅ INCLUDED   So folks are asking what octane, if there's an acceptable ethanol level, and again, questions on fuel stabilizers and if it's needed.
+┃ [3208.93s - 3215.46s] ✅ INCLUDED   So maybe we'll wrap up just talking about fuel, and then we'll give us some time to put the last names in the draw, and then we'll pick a winner.
+┃ [3216.26s - 3216.50s] ✅ INCLUDED   Sounds good.
+┃ [3218.16s - 3233.39s] ✅ INCLUDED   So I do have the manual pulled up for one of our Toro units, and just reading right out of the manual, it says, for best results, use only clean, fresh, less than 30 day old fuel, unleaded gasoline with an octane rating of 87 or higher.
+┃ [3234.18s - 3243.59s] ✅ INCLUDED   that oxygenated fuel with up to 10% ethanol or 15% MTBE by volume is acceptable.
+┃ [3244.21s - 3246.97s] ✅ INCLUDED   Do not use ethanol blended fuels greater than 10%.
+┃ [3250.73s - 3252.89s] ✅ INCLUDED   Do not use gasoline containing methanol.
+╚══════════════════════════════════════════════════════════════════════════════
+│ [3256.76s - 3263.41s] ➡️  AFTER    So, you know, to be safe and have a reliable working machine
+│ [3263.67s - 3265.88s] ➡️  AFTER    follow the instructions from the manufacturer.
+│ [3268.98s - 3278.40s] ➡️  AFTER    And fuel stabilizer is a recommendation in order to store your machine between seasons.
+│ [3279.73s - 3282.81s] ➡️  AFTER    That's not a problem from your guys' perspective, it's recommended.
+│ [3284.26s - 3303.98s] ➡️  AFTER    We have a Toro fuel treatment, but use any product that you trust that you've had experience with or that your dealer sells and believes in, a good quality fuel treatment.
+│ [3305.27s - 3307.59s] ➡️  AFTER    Yeah.
+│ [3307.61s - 3308.01s] ➡️  AFTER    Perfect.
+│ [3309.91s - 3310.69s] ➡️  AFTER    So Brian, what do you think?
+│ [3310.81s - 3312.11s] ➡️  AFTER    Are we getting close to doing that?
+│ [3313.26s - 3313.90s] ➡️  AFTER    Doing the draft?
+│ [3315.28s - 3318.62s] ➡️  AFTER    All righty.
+│ [3319.10s - 3321.52s] ➡️  AFTER    Any more questions coming in?
+│ [3321.54s - 3322.10s] ➡️  AFTER    Nope, we're good to go.
+│ [3322.12s - 3324.61s] ➡️  AFTER    All right, I just have one question for you in the email.
+│ [3324.63s - 3326.51s] ➡️  AFTER    We have one question via email.
+│ [3326.87s - 3332.88s] ➡️  AFTER    I like being able to repair original equipment, but there are times when I wonder, should I just bite the bullet and buy new?
+│ [3332.94s - 3338.96s] ➡️  AFTER    What would be your top criteria to consider when trying to decide cost, age, make, and model?
+│ [3339.40s - 3344.29s] ➡️  AFTER    Are there any absolutes you have in making the decision for repair or replacing?
+│ [3345.89s - 3347.73s] ➡️  AFTER    That's a big question.
+│ [3349.35s - 3351.27s] ➡️  AFTER    That's a big question.

@@ -1,0 +1,260 @@
+Use this version - it's under 8000 characters and enforces the critical distinction between STANDARD (string timestamps) and LIVE (float timestamps).
+
+Copilot is powered by AI, so mistakes are possible. Leave a comment via the 👍 👎 to share your feedback and help improve the experience.
+
+U4ppmcUWAAM_karaoke.json
+postprocess_vertical.py
+app.py
+boundary_detection.py
+red_flag_filter.py
+You said: That didnt fix anything. Iv'e attached the
+That didnt fix anything. Iv'e attached the full transcript and the server files. Here is the server log:
+
+ummary
+2025-11-06 12:50:15,893 INFO clip_server: [876419b0] Cached transcript boundaries: 23 â†’ 1 page(s)
+INFO:     104.210.139.238:0 - "POST /analyze_video_complete HTTP/1.1" 200 OK
+2025-11-06 12:51:50,461 INFO clip_server: ðŸ” DEBUG /process_recipe OVERLAYS BEFORE MAPPING: True
+2025-11-06 12:51:50,461 INFO clip_server: ðŸ” DEBUG /process_recipe OVERLAY COUNT: 3
+2025-11-06 12:51:50,461 INFO clip_server: ðŸ” DEBUG /process_recipe OVERLAYS AFTER MAPPING: True
+2025-11-06 12:51:50,462 INFO clip_server: ðŸ” DEBUG /process_recipe OVERLAY COUNT AFTER: 3
+INFO:     104.210.139.238:0 - "POST /process_recipe HTTP/1.1" 200 OK
+2025-11-06 12:51:50,466 INFO clip_server: Starting recipe processing for job 876419b0
+2025-11-06 12:51:50,466 INFO clip_server: Processing recipe with execution_id: recipe_1
+2025-11-06 12:51:50,466 INFO clip_server: ðŸ” DEBUG _process_recipe_stage RECEIVED recipe TYPE: <class 'dict'>
+2025-11-06 12:51:50,466 INFO clip_server: ðŸ” DEBUG _process_recipe_stage RECEIVED recipe KEYS: ['media_url', 'vertical', 'clips', 'overlays', 'subtitles', 'join_groups', 'postprocess', 'overlay_queue']
+2025-11-06 12:51:50,467 INFO clip_server: ðŸ” DEBUG _process_recipe_stage SUBTITLES: {'font': 'Inter-Bold', 'font_size': 54, 'color': '#FFFFFF', 'highlight_color': '#FF2A2A', 'outline_color': '#000000', 'outline': 10, 'highlight_mode': 'current-word-pop', 'highlight_scale': 135, 'highlight_border': 14, 'highlight_in_ms': 90, 'highlight_out_ms': 90, 'word_window_size': 5}
+2025-11-06 12:51:50,467 INFO clip_server: ðŸ” DEBUG _process_recipe_stage OVERLAYS: [{'clip_id': 'clip01', 'type': 'text', 'text': '🪓 File Method', 'start': 0.5, 'end': 5.0, 'x': 'center', 'y': 'top'}, {'clip_id': 'clip02', 'type': 'text', 'text': '⚙️ Bench Grinder Method', 'start': 0.5, 'end': 5.0, 'x': 'center', 'y': 'top'}, {'clip_id': 'clip03', 'type': 'text', 'text': '⚖️ Balance & Final Check', 'start': 0.5, 'end': 5.0, 'x': 'center', 'y': 'top'}]
+2025-11-06 12:51:50,469 INFO clip_server: Deleted old processed job folder: C:\Users\mryej\Documents\Python\Marketing tools\Clip Server\clips\processed\d86250ce
+2025-11-06 12:51:50,469 INFO clip_server: Job 876419b0 output directory: C:\Users\mryej\Documents\Python\Marketing tools\Clip Server\clips\processed\876419b0
+2025-11-06 12:51:50,472 WARNING clip_server: [reframe-guard] Overlays present with non-center framing 'auto'; they will be skipped in wide stage to avoid misalignment.
+2025-11-06 12:51:50,472 INFO clip_server: Running vertical postprocessor on C:\Users\mryej\Documents\Python\Marketing tools\Clip Server\clips\U4ppmcUWAAM.mp4
+2025-11-06 12:51:50,472 INFO clip_server.postprocess_vertical: Postprocessing vertical clips for C:\Users\mryej\Documents\Python\Marketing tools\Clip Server\clips\U4ppmcUWAAM.mp4
+2025-11-06 12:51:50,472 INFO clip_server.postprocess_vertical: Job-specific output directory: C:\Users\mryej\Documents\Python\Marketing tools\Clip Server\clips\processed\876419b0
+2025-11-06 12:51:50,472 INFO clip_server.postprocess_vertical: 🔍 DEBUG RAW RECIPE TYPE: <class 'dict'>
+2025-11-06 12:51:50,472 INFO clip_server.postprocess_vertical: 🔍 DEBUG RAW RECIPE KEYS: ['media_url', 'vertical', 'clips', 'overlays', 'subtitles', 'join_groups', 'postprocess', 'overlay_queue', '_skip_overlays_due_to_reframe', '_no_wide_overlay']
+2025-11-06 12:51:50,472 INFO clip_server.postprocess_vertical: 🔍 DEBUG HAS 'recipe' KEY: False
+2025-11-06 12:51:50,472 INFO clip_server.postprocess_vertical: 🔍 DEBUG HAS 'subtitles' KEY: True
+2025-11-06 12:51:50,473 INFO clip_server.postprocess_vertical: 🔍 DEBUG recipe['subtitles']: {'font': 'Inter-Bold', 'font_size': 54, 'color': '#FFFFFF', 'highlight_color': '#FF2A2A', 'outline_color': '#000000', 'outline': 10, 'highlight_mode': 'current-word-pop', 'highlight_scale': 135, 'highlight_border': 14, 'highlight_in_ms': 90, 'highlight_out_ms': 90, 'word_window_size': 5}
+2025-11-06 12:51:50,473 INFO clip_server.postprocess_vertical: postprocess_vertical: per-clip alignment pipeline start (build=framing_join_wordfallback_v4_cwscale_jumpcut+exact_boundaries)
+2025-11-06 12:51:50,473 INFO clip_server.postprocess_vertical: Output directory (job-specific): C:\Users\mryej\Documents\Python\Marketing tools\Clip Server\clips\processed\876419b0
+2025-11-06 12:51:50,523 INFO clip_server.auto_framing: Loaded default YOLOv8n model
+2025-11-06 12:51:50,523 INFO clip_server.auto_framing: Starting auto-framing analysis for C:\Users\mryej\Documents\Python\Marketing tools\Clip Server\clips\U4ppmcUWAAM.mp4
+2025-11-06 12:51:50,528 INFO clip_server.auto_framing: Video info: 8209 frames, 29.97002997002997fps, 1920x1080
+2025-11-06 12:52:15,067 INFO clip_server.auto_framing: Analysis complete: 821 frames processed, 760 detections
+2025-11-06 12:52:15,068 INFO clip_server.auto_framing: Auto-framing (windowed weighted): x=0.417, confidence=1.000, detection_rate=0.926
+2025-11-06 12:52:15,078 INFO clip_server.auto_framing: Auto-framing recipe: mode=center, x_pos=0.417
+2025-11-06 12:52:15,078 INFO clip_server.postprocess_vertical: Using whole-video auto-framing: 'center' (interpreted x_pos=0.500)
+2025-11-06 12:52:15,078 INFO clip_server.postprocess_vertical: Auto framing: detected position 0.500 -> x_offset 656
+2025-11-06 12:52:15,079 INFO clip_server.postprocess_vertical: Global vertical crop baseline: crop_w=608 crop_h=1080 x=656 y=0 target=1080x1920 alignment=auto(pos=0.500)
+2025-11-06 12:52:15,079 INFO clip_server.postprocess_vertical: Loaded karaoke JSON (65063 bytes)
+2025-11-06 12:52:15,079 INFO clip_server.postprocess_vertical: Timestamps have precision - applying sentence completion
+2025-11-06 12:52:15,080 INFO clip_server.postprocess_vertical: Clip clip01: LIVE STREAM (82.929 - 138.315), applying sentence completion
+2025-11-06 12:52:15,080 INFO clip_server.postprocess_vertical: ⚠ Clip starts with lowercase: 'it.'
+2025-11-06 12:52:15,080 INFO clip_server.postprocess_vertical: 🔍 Scanning backward to find sentence beginning...
+2025-11-06 12:52:15,080 INFO clip_server.postprocess_vertical: ✅ Adjusted start: 82.93 → 80.20 (begins with 'With')
+2025-11-06 12:52:15,080 INFO clip_server.postprocess_vertical: Last word 'across.' has punctuation and duration 58.11s >= minimum - no extension needed
+2025-11-06 12:52:15,080 INFO clip_server.postprocess_vertical: Clip clip01 has 'auto' alignment -> checking for jump cut auto-framing
+2025-11-06 12:52:15,080 INFO clip_server.postprocess_vertical: Jump cut auto-framing enabled for clip clip01 [80.20-138.31]
+2025-11-06 12:53:05,702 INFO clip_server.jump_cut_auto_framing: Detected 13 jump cut segments (from 14 cuts, video duration 273.91s): [(0.0, 16.950266666666668), (16.950266666666668, 36.50313333333333), (36.50313333333333, 59.526133333333334), (59.526133333333334, 79.5795), (79.5795, 119.35256666666668), (119.35256666666668, 128.2281), (128.2281, 140.17336666666668), (140.17336666666668, 175.54203333333334), (175.54203333333334, 193.5934), (193.5934, 207.24036666666666), (207.24036666666666, 240.80723333333333), (240.80723333333333, 264.43083333333334), (264.43083333333334, 273.9069666666667)]
+2025-11-06 12:53:05,713 INFO clip_server.postprocess_vertical: Clip clip01: built 3 segment(s) from cut boundaries=[119.35256666666668, 128.2281]
+2025-11-06 12:53:05,713 INFO clip_server.postprocess_vertical: Processing jump cut segment 1/3 for clip clip01: 80.20-119.35 (39.15s)
+2025-11-06 12:53:05,727 INFO clip_server.auto_framing: Loaded default YOLOv8n model
+2025-11-06 12:53:05,820 INFO clip_server.auto_framing: Analyzing clip frames 2403-3577 (80.2s-119.4s)
+2025-11-06 12:53:08,914 INFO clip_server.auto_framing: Auto-framing (windowed weighted): x=0.232, confidence=0.787, detection_rate=0.785
+2025-11-06 12:53:08,914 INFO clip_server.auto_framing: Clip analysis result: x=0.232, conf=0.787, detections=62
+2025-11-06 12:53:08,914 INFO clip_server.postprocess_vertical: Segment clip01_jc01 auto-framing: snapping x_pos 0.232 -> 0.000 (left/center/right)
+2025-11-06 12:53:08,914 INFO clip_server.postprocess_vertical: Segment clip01_jc01 auto-framing: x_pos=0.000 -> x_clip=0 mode=left
+2025-11-06 12:53:08,915 INFO clip_server.postprocess_vertical: LOADED NEW _make_clip_karaoke_ass build=current_word_pop_v2_sliding_window window=80.20->119.35 highlight_mode=current-word-pop
+2025-11-06 12:53:08,916 INFO clip_server.postprocess_vertical: ASS DEBUG (current-word-pop-sliding) C:\Users\mryej\Documents\Python\Marketing tools\Clip Server\tmp\876419b0\clip01_jc01.ass Dialogue lines=94 word_window_size=5
+2025-11-06 12:53:08,932 INFO clip_server.postprocess_vertical: ASS DEBUG (overlay injection) C:\Users\mryej\Documents\Python\Marketing tools\Clip Server\tmp\876419b0\clip01_jc01.ass overlay_dialogue_lines=1
+2025-11-06 12:53:08,933 INFO clip_server.postprocess_vertical: Injected 1 overlay(s) into segment clip01_jc01
+2025-11-06 12:53:08,933 INFO clip_server.postprocess_vertical: FFmpeg (ASS) segment clip01_jc01: ffmpeg -n -ss 00:01:20.204 -i 'C:\Users\mryej\Documents\Python\Marketing tools\Clip Server\clips\U4ppmcUWAAM.mp4' -t 39.149 -vf 'crop=608:1080:0:0,scale=1080:1920,ass='"'"'C\:/Users/mryej/Documents/Python/Marketing tools/Clip Server/tmp/876419b0/clip01_jc01.ass'"'"'' -c:v libx264 -crf 18 -preset fast -c:a aac -b:a 128k 'C:\Users\mryej\Documents\Python\Marketing tools\Clip Server\clips\processed\876419b0\recipe_1_clip01_jc01_vertical.mp4'
+2025-11-06 12:53:16,626 INFO clip_server.postprocess_vertical: Processing jump cut segment 2/3 for clip clip01: 119.35-128.23 (8.88s)
+2025-11-06 12:53:16,963 INFO clip_server.auto_framing: Loaded default YOLOv8n model
+2025-11-06 12:53:17,015 INFO clip_server.auto_framing: Analyzing clip frames 3577-3843 (119.4s-128.2s)
+2025-11-06 12:53:17,745 INFO clip_server.auto_framing: Auto-framing (windowed weighted): x=0.646, confidence=0.495, detection_rate=0.556
+2025-11-06 12:53:17,746 INFO clip_server.auto_framing: Clip analysis result: x=0.646, conf=0.495, detections=10
+2025-11-06 12:53:17,746 INFO clip_server.postprocess_vertical: Segment clip01_jc02: low detections (10 < 20), forcing center despite x_pos=0.646
+2025-11-06 12:53:17,746 INFO clip_server.postprocess_vertical: Segment clip01_jc02 auto-framing: snapping x_pos 0.646 -> 0.500 (left/center/right)
+2025-11-06 12:53:17,746 INFO clip_server.postprocess_vertical: Segment clip01_jc02 auto-framing: x_pos=0.500 -> x_clip=656 mode=center
+2025-11-06 12:53:17,747 INFO clip_server.postprocess_vertical: LOADED NEW _make_clip_karaoke_ass build=current_word_pop_v2_sliding_window window=119.35->128.23 highlight_mode=current-word-pop
+2025-11-06 12:53:17,747 INFO clip_server.postprocess_vertical: ASS DEBUG (current-word-pop-sliding) C:\Users\mryej\Documents\Python\Marketing tools\Clip Server\tmp\876419b0\clip01_jc02.ass Dialogue lines=24 word_window_size=5
+2025-11-06 12:53:17,766 INFO clip_server.postprocess_vertical: ASS DEBUG (overlay injection) C:\Users\mryej\Documents\Python\Marketing tools\Clip Server\tmp\876419b0\clip01_jc02.ass overlay_dialogue_lines=1
+2025-11-06 12:53:17,766 INFO clip_server.postprocess_vertical: Injected 1 overlay(s) into segment clip01_jc02
+2025-11-06 12:53:17,766 INFO clip_server.postprocess_vertical: FFmpeg (ASS) segment clip01_jc02: ffmpeg -n -ss 00:01:59.353 -i 'C:\Users\mryej\Documents\Python\Marketing tools\Clip Server\clips\U4ppmcUWAAM.mp4' -t 8.876 -vf 'crop=608:1080:656:0,scale=1080:1920,ass='"'"'C\:/Users/mryej/Documents/Python/Marketing tools/Clip Server/tmp/876419b0/clip01_jc02.ass'"'"'' -c:v libx264 -crf 18 -preset fast -c:a aac -b:a 128k 'C:\Users\mryej\Documents\Python\Marketing tools\Clip Server\clips\processed\876419b0\recipe_1_clip01_jc02_vertical.mp4'
+2025-11-06 12:53:19,844 INFO clip_server.postprocess_vertical: Processing jump cut segment 3/3 for clip clip01: 128.23-138.31 (10.09s)
+2025-11-06 12:53:19,858 INFO clip_server.auto_framing: Loaded default YOLOv8n model
+2025-11-06 12:53:19,944 INFO clip_server.auto_framing: Analyzing clip frames 3843-4145 (128.2s-138.3s)
+2025-11-06 12:53:20,775 INFO clip_server.auto_framing: Auto-framing (windowed weighted): x=0.641, confidence=1.000, detection_rate=1.095
+2025-11-06 12:53:20,775 INFO clip_server.auto_framing: Clip analysis result: x=0.641, conf=1.000, detections=23
+2025-11-06 12:53:20,776 INFO clip_server.postprocess_vertical: Segment clip01_jc03 auto-framing: snapping x_pos 0.641 -> 0.500 (left/center/right)
+2025-11-06 12:53:20,776 INFO clip_server.postprocess_vertical: Segment clip01_jc03 auto-framing: x_pos=0.500 -> x_clip=656 mode=center
+2025-11-06 12:53:20,776 INFO clip_server.postprocess_vertical: LOADED NEW _make_clip_karaoke_ass build=current_word_pop_v2_sliding_window window=128.23->138.31 highlight_mode=current-word-pop
+2025-11-06 12:53:20,777 INFO clip_server.postprocess_vertical: ASS DEBUG (current-word-pop-sliding) C:\Users\mryej\Documents\Python\Marketing tools\Clip Server\tmp\876419b0\clip01_jc03.ass Dialogue lines=31 word_window_size=5
+2025-11-06 12:53:20,798 INFO clip_server.postprocess_vertical: ASS DEBUG (overlay injection) C:\Users\mryej\Documents\Python\Marketing tools\Clip Server\tmp\876419b0\clip01_jc03.ass overlay_dialogue_lines=1
+2025-11-06 12:53:20,798 INFO clip_server.postprocess_vertical: Injected 1 overlay(s) into segment clip01_jc03
+2025-11-06 12:53:20,798 INFO clip_server.postprocess_vertical: FFmpeg (ASS) segment clip01_jc03: ffmpeg -n -ss 00:02:08.228 -i 'C:\Users\mryej\Documents\Python\Marketing tools\Clip Server\clips\U4ppmcUWAAM.mp4' -t 10.087 -vf 'crop=608:1080:656:0,scale=1080:1920,ass='"'"'C\:/Users/mryej/Documents/Python/Marketing tools/Clip Server/tmp/876419b0/clip01_jc03.ass'"'"'' -c:v libx264 -crf 18 -preset fast -c:a aac -b:a 128k 'C:\Users\mryej\Documents\Python\Marketing tools\Clip Server\clips\processed\876419b0\recipe_1_clip01_jc03_vertical.mp4'
+2025-11-06 12:53:22,767 INFO clip_server.postprocess_vertical: Added combined clip clip01 to manifest (from jc segments)
+2025-11-06 12:53:22,767 INFO clip_server.postprocess_vertical: Applying adaptive audio normalization to clip clip01
+2025-11-06 12:53:22,767 INFO clip_server.audio_normalize: Measuring input audio levels for: recipe_1_clip01_vertical.mp4
+2025-11-06 12:53:22,767 INFO clip_server.audio_normalize: Measuring input audio levels for: recipe_1_clip01_vertical.mp4
+2025-11-06 12:53:24,030 INFO clip_server.audio_normalize: Audio levels: integrated=-10.7 LUFS, range=9.5 LU, true_peak=0.0 dBTP
+2025-11-06 12:53:24,030 WARNING clip_server.audio_normalize: LRA not found in stats, using default: 10.0
+2025-11-06 12:53:24,032 INFO clip_server.audio_normalize: Audio levels: integrated=-10.7 LUFS, range=10.0 LU, true_peak=0.0 dBTP
+2025-11-06 12:53:24,032 INFO clip_server.audio_normalize: Adequate audio levels (-10.7 LUFS) - applying minimal normalization
+2025-11-06 12:53:24,032 INFO clip_server.audio_normalize: Applying minimal normalization to recipe_1_clip01_vertical.mp4
+2025-11-06 12:53:24,032 INFO clip_server.audio_normalize: Target: -16.0 LUFS, Compression: NO
+2025-11-06 12:53:25,424 INFO clip_server.audio_normalize: Audio normalization complete: recipe_1_clip01_vertical_normalized.mp4
+2025-11-06 12:53:25,553 INFO clip_server.postprocess_vertical: Audio normalization applied to clip clip01
+2025-11-06 12:53:25,558 INFO clip_server.postprocess_vertical: Timestamps have precision - applying sentence completion
+2025-11-06 12:53:25,558 INFO clip_server.postprocess_vertical: Clip clip02: LIVE STREAM (138.615 - 193.716), applying sentence completion
+2025-11-06 12:53:25,559 INFO clip_server.postprocess_vertical: Last word 'blade.' has punctuation and duration 55.10s >= minimum - no extension needed
+2025-11-06 12:53:25,559 INFO clip_server.postprocess_vertical: Clip clip02 has 'auto' alignment -> checking for jump cut auto-framing
+2025-11-06 12:53:25,559 INFO clip_server.postprocess_vertical: Jump cut auto-framing enabled for clip clip02 [138.62-193.72]
+2025-11-06 12:54:16,327 INFO clip_server.jump_cut_auto_framing: Detected 13 jump cut segments (from 14 cuts, video duration 273.91s): [(0.0, 16.950266666666668), (16.950266666666668, 36.50313333333333), (36.50313333333333, 59.526133333333334), (59.526133333333334, 79.5795), (79.5795, 119.35256666666668), (119.35256666666668, 128.2281), (128.2281, 140.17336666666668), (140.17336666666668, 175.54203333333334), (175.54203333333334, 193.5934), (193.5934, 207.24036666666666), (207.24036666666666, 240.80723333333333), (240.80723333333333, 264.43083333333334), (264.43083333333334, 273.9069666666667)]
+2025-11-06 12:54:16,338 INFO clip_server.postprocess_vertical: Clip clip02: built 4 segment(s) from cut boundaries=[140.17336666666668, 175.54203333333334, 193.5934]
+2025-11-06 12:54:16,338 INFO clip_server.postprocess_vertical: Processing jump cut segment 1/4 for clip clip02: 138.62-140.17 (1.56s)
+2025-11-06 12:54:16,353 INFO clip_server.auto_framing: Loaded default YOLOv8n model
+2025-11-06 12:54:16,435 INFO clip_server.auto_framing: Analyzing clip frames 4154-4201 (138.6s-140.2s)
+2025-11-06 12:54:16,603 INFO clip_server.auto_framing: Auto-framing (windowed weighted): x=0.690, confidence=1.000, detection_rate=1.000
+2025-11-06 12:54:16,603 INFO clip_server.auto_framing: Clip analysis result: x=0.690, conf=1.000, detections=4
+2025-11-06 12:54:16,603 INFO clip_server.postprocess_vertical: Segment clip02_jc01: low detections (4 < 20), forcing center despite x_pos=0.690
+2025-11-06 12:54:16,603 INFO clip_server.postprocess_vertical: Segment clip02_jc01 auto-framing: snapping x_pos 0.690 -> 0.500 (left/center/right)
+2025-11-06 12:54:16,603 INFO clip_server.postprocess_vertical: Segment clip02_jc01 auto-framing: x_pos=0.500 -> x_clip=656 mode=right
+2025-11-06 12:54:16,604 INFO clip_server.postprocess_vertical: LOADED NEW _make_clip_karaoke_ass build=current_word_pop_v2_sliding_window window=138.62->140.17 highlight_mode=current-word-pop
+2025-11-06 12:54:16,604 INFO clip_server.postprocess_vertical: ASS DEBUG (current-word-pop-sliding) C:\Users\mryej\Documents\Python\Marketing tools\Clip Server\tmp\876419b0\clip02_jc01.ass Dialogue lines=8 word_window_size=5
+2025-11-06 12:54:16,623 INFO clip_server.postprocess_vertical: ASS DEBUG (overlay injection) C:\Users\mryej\Documents\Python\Marketing tools\Clip Server\tmp\876419b0\clip02_jc01.ass overlay_dialogue_lines=1
+2025-11-06 12:54:16,623 INFO clip_server.postprocess_vertical: Injected 1 overlay(s) into segment clip02_jc01
+2025-11-06 12:54:16,624 INFO clip_server.postprocess_vertical: FFmpeg (ASS) segment clip02_jc01: ffmpeg -n -ss 00:02:18.615 -i 'C:\Users\mryej\Documents\Python\Marketing tools\Clip Server\clips\U4ppmcUWAAM.mp4' -t 1.558 -vf 'crop=608:1080:656:0,scale=1080:1920,ass='"'"'C\:/Users/mryej/Documents/Python/Marketing tools/Clip Server/tmp/876419b0/clip02_jc01.ass'"'"'' -c:v libx264 -crf 18 -preset fast -c:a aac -b:a 128k 'C:\Users\mryej\Documents\Python\Marketing tools\Clip Server\clips\processed\876419b0\recipe_1_clip02_jc01_vertical.mp4'
+2025-11-06 12:54:17,127 INFO clip_server.postprocess_vertical: Processing jump cut segment 2/4 for clip clip02: 140.17-175.54 (35.37s)
+2025-11-06 12:54:17,141 INFO clip_server.auto_framing: Loaded default YOLOv8n model
+2025-11-06 12:54:17,185 INFO clip_server.auto_framing: Analyzing clip frames 4201-5261 (140.2s-175.5s)
+2025-11-06 12:54:19,999 INFO clip_server.auto_framing: Auto-framing (windowed weighted): x=0.727, confidence=1.000, detection_rate=1.732
+2025-11-06 12:54:19,999 INFO clip_server.auto_framing: Clip analysis result: x=0.727, conf=1.000, detections=123
+2025-11-06 12:54:19,999 INFO clip_server.postprocess_vertical: Segment clip02_jc02 auto-framing: snapping x_pos 0.727 -> 0.500 (left/center/right)
+2025-11-06 12:54:19,999 INFO clip_server.postprocess_vertical: Segment clip02_jc02 auto-framing: x_pos=0.500 -> x_clip=656 mode=right
+2025-11-06 12:54:19,999 INFO clip_server.postprocess_vertical: LOADED NEW _make_clip_karaoke_ass build=current_word_pop_v2_sliding_window window=140.17->175.54 highlight_mode=current-word-pop
+2025-11-06 12:54:20,000 INFO clip_server.postprocess_vertical: ASS DEBUG (current-word-pop-sliding) C:\Users\mryej\Documents\Python\Marketing tools\Clip Server\tmp\876419b0\clip02_jc02.ass Dialogue lines=25 word_window_size=5
+2025-11-06 12:54:20,017 INFO clip_server.postprocess_vertical: ASS DEBUG (overlay injection) C:\Users\mryej\Documents\Python\Marketing tools\Clip Server\tmp\876419b0\clip02_jc02.ass overlay_dialogue_lines=1
+2025-11-06 12:54:20,017 INFO clip_server.postprocess_vertical: Injected 1 overlay(s) into segment clip02_jc02
+2025-11-06 12:54:20,018 INFO clip_server.postprocess_vertical: FFmpeg (ASS) segment clip02_jc02: ffmpeg -n -ss 00:02:20.173 -i 'C:\Users\mryej\Documents\Python\Marketing tools\Clip Server\clips\U4ppmcUWAAM.mp4' -t 35.369 -vf 'crop=608:1080:656:0,scale=1080:1920,ass='"'"'C\:/Users/mryej/Documents/Python/Marketing tools/Clip Server/tmp/876419b0/clip02_jc02.ass'"'"'' -c:v libx264 -crf 18 -preset fast -c:a aac -b:a 128k 'C:\Users\mryej\Documents\Python\Marketing tools\Clip Server\clips\processed\876419b0\recipe_1_clip02_jc02_vertical.mp4'
+2025-11-06 12:54:27,878 INFO clip_server.postprocess_vertical: Processing jump cut segment 3/4 for clip clip02: 175.54-193.59 (18.05s)
+2025-11-06 12:54:27,893 INFO clip_server.auto_framing: Loaded default YOLOv8n model
+2025-11-06 12:54:27,979 INFO clip_server.auto_framing: Analyzing clip frames 5261-5802 (175.5s-193.6s)
+2025-11-06 12:54:29,423 INFO clip_server.auto_framing: Auto-framing (windowed weighted): x=0.249, confidence=1.000, detection_rate=1.135
+2025-11-06 12:54:29,423 INFO clip_server.auto_framing: Clip analysis result: x=0.249, conf=1.000, detections=42
+2025-11-06 12:54:29,423 INFO clip_server.postprocess_vertical: Segment clip02_jc03 auto-framing: snapping x_pos 0.249 -> 0.000 (left/center/right)
+2025-11-06 12:54:29,423 INFO clip_server.postprocess_vertical: Segment clip02_jc03 auto-framing: x_pos=0.000 -> x_clip=0 mode=left
+2025-11-06 12:54:29,423 INFO clip_server.postprocess_vertical: LOADED NEW _make_clip_karaoke_ass build=current_word_pop_v2_sliding_window window=175.54->193.59 highlight_mode=current-word-pop
+2025-11-06 12:54:29,424 INFO clip_server.postprocess_vertical: ASS DEBUG (current-word-pop-sliding) C:\Users\mryej\Documents\Python\Marketing tools\Clip Server\tmp\876419b0\clip02_jc03.ass Dialogue lines=54 word_window_size=5
+2025-11-06 12:54:29,442 INFO clip_server.postprocess_vertical: ASS DEBUG (overlay injection) C:\Users\mryej\Documents\Python\Marketing tools\Clip Server\tmp\876419b0\clip02_jc03.ass overlay_dialogue_lines=1
+2025-11-06 12:54:29,442 INFO clip_server.postprocess_vertical: Injected 1 overlay(s) into segment clip02_jc03
+2025-11-06 12:54:29,443 INFO clip_server.postprocess_vertical: FFmpeg (ASS) segment clip02_jc03: ffmpeg -n -ss 00:02:55.542 -i 'C:\Users\mryej\Documents\Python\Marketing tools\Clip Server\clips\U4ppmcUWAAM.mp4' -t 18.051 -vf 'crop=608:1080:0:0,scale=1080:1920,ass='"'"'C\:/Users/mryej/Documents/Python/Marketing tools/Clip Server/tmp/876419b0/clip02_jc03.ass'"'"'' -c:v libx264 -crf 18 -preset fast -c:a aac -b:a 128k 'C:\Users\mryej\Documents\Python\Marketing tools\Clip Server\clips\processed\876419b0\recipe_1_clip02_jc03_vertical.mp4'
+2025-11-06 12:54:33,040 INFO clip_server.postprocess_vertical: Processing jump cut segment 4/4 for clip clip02: 193.59-193.72 (0.12s)
+2025-11-06 12:54:33,054 INFO clip_server.auto_framing: Loaded default YOLOv8n model
+2025-11-06 12:54:33,094 INFO clip_server.auto_framing: Analyzing clip frames 5802-5805 (193.6s-193.7s)
+2025-11-06 12:54:33,141 INFO clip_server.auto_framing: Clip analysis result: x=0.500, conf=0.000, detections=0
+2025-11-06 12:54:33,141 INFO clip_server.postprocess_vertical: Segment clip02_jc04: low detections (0 < 20), forcing center despite x_pos=0.500
+2025-11-06 12:54:33,141 INFO clip_server.postprocess_vertical: Segment clip02_jc04 auto-framing: x_pos=0.500 -> x_clip=656 mode=center
+2025-11-06 12:54:33,141 INFO clip_server.postprocess_vertical: LOADED NEW _make_clip_karaoke_ass build=current_word_pop_v2_sliding_window window=193.59->193.72 highlight_mode=current-word-pop
+2025-11-06 12:54:33,141 WARNING clip_server.postprocess_vertical: No words for current-word-pop window 193.59->193.72
+2025-11-06 12:54:33,142 INFO clip_server.postprocess_vertical: No transcript for this segment, skipping Dialogue line.
+2025-11-06 12:54:33,142 INFO clip_server.postprocess_vertical: ASS DEBUG (current-word-pop-sliding) C:\Users\mryej\Documents\Python\Marketing tools\Clip Server\tmp\876419b0\clip02_jc04.ass Dialogue lines=0 word_window_size=5
+2025-11-06 12:54:33,152 WARNING clip_server.postprocess_vertical: No subtitles for clip02_jc04 -> inserted fallback
+2025-11-06 12:54:33,163 INFO clip_server.postprocess_vertical: ASS DEBUG (overlay injection) C:\Users\mryej\Documents\Python\Marketing tools\Clip Server\tmp\876419b0\clip02_jc04.ass overlay_dialogue_lines=1
+2025-11-06 12:54:33,163 INFO clip_server.postprocess_vertical: Injected 1 overlay(s) into segment clip02_jc04
+2025-11-06 12:54:33,163 INFO clip_server.postprocess_vertical: FFmpeg (ASS) segment clip02_jc04: ffmpeg -n -ss 00:03:13.593 -i 'C:\Users\mryej\Documents\Python\Marketing tools\Clip Server\clips\U4ppmcUWAAM.mp4' -t 0.123 -vf 'crop=608:1080:656:0,scale=1080:1920,ass='"'"'C\:/Users/mryej/Documents/Python/Marketing tools/Clip Server/tmp/876419b0/clip02_jc04.ass'"'"'' -c:v libx264 -crf 18 -preset fast -c:a aac -b:a 128k 'C:\Users\mryej\Documents\Python\Marketing tools\Clip Server\clips\processed\876419b0\recipe_1_clip02_jc04_vertical.mp4'
+2025-11-06 12:54:33,404 INFO clip_server.postprocess_vertical: Added combined clip clip02 to manifest (from jc segments)
+2025-11-06 12:54:33,404 INFO clip_server.postprocess_vertical: Applying adaptive audio normalization to clip clip02
+2025-11-06 12:54:33,404 INFO clip_server.audio_normalize: Measuring input audio levels for: recipe_1_clip02_vertical.mp4
+2025-11-06 12:54:33,404 INFO clip_server.audio_normalize: Measuring input audio levels for: recipe_1_clip02_vertical.mp4
+2025-11-06 12:54:34,595 INFO clip_server.audio_normalize: Audio levels: integrated=-14.5 LUFS, range=9.0 LU, true_peak=-0.1 dBTP
+2025-11-06 12:54:34,595 WARNING clip_server.audio_normalize: LRA not found in stats, using default: 10.0
+2025-11-06 12:54:34,597 INFO clip_server.audio_normalize: Audio levels: integrated=-14.5 LUFS, range=10.0 LU, true_peak=-0.1 dBTP
+2025-11-06 12:54:34,597 INFO clip_server.audio_normalize: Adequate audio levels (-14.5 LUFS) - applying minimal normalization
+2025-11-06 12:54:34,597 INFO clip_server.audio_normalize: Applying minimal normalization to recipe_1_clip02_vertical.mp4
+2025-11-06 12:54:34,597 INFO clip_server.audio_normalize: Target: -16.0 LUFS, Compression: NO
+2025-11-06 12:54:35,878 INFO clip_server.audio_normalize: Audio normalization complete: recipe_1_clip02_vertical_normalized.mp4
+2025-11-06 12:54:35,893 INFO clip_server.postprocess_vertical: Audio normalization applied to clip clip02
+2025-11-06 12:54:35,897 INFO clip_server.postprocess_vertical: Timestamps have precision - applying sentence completion
+2025-11-06 12:54:35,898 INFO clip_server.postprocess_vertical: Clip clip03: LIVE STREAM (232.096 - 239.677), applying sentence completion
+2025-11-06 12:54:35,898 INFO clip_server.postprocess_vertical: Clip too short even with extension - moving start 232.10s → 224.68s (7.4s earlier)
+2025-11-06 12:54:35,898 INFO clip_server.postprocess_vertical: Clip duration 15.00s < minimum 25.00s - forcing extension despite punctuation
+2025-11-06 12:54:35,898 INFO clip_server.postprocess_vertical:   +word[1]: 'side.' (239.98s, pause: 0.06s)
+2025-11-06 12:54:35,898 INFO clip_server.postprocess_vertical:   +word[2]: 'And' (241.76s, pause: 1.72s)
+2025-11-06 12:54:35,898 INFO clip_server.postprocess_vertical:   +word[3]: 'last,' (242.12s, pause: 0.06s)
+2025-11-06 12:54:35,899 INFO clip_server.postprocess_vertical:   Filler: 'I' (not counted)
+2025-11-06 12:54:35,899 INFO clip_server.postprocess_vertical:   +word[4]: 'just' (242.40s, pause: 0.04s)
+2025-11-06 12:54:35,899 INFO clip_server.postprocess_vertical:   +word[5]: 'need' (242.54s, pause: 0.02s)
+2025-11-06 12:54:35,899 INFO clip_server.postprocess_vertical:   +word[6]: 'to' (242.64s, pause: 0.04s)
+2025-11-06 12:54:35,899 INFO clip_server.postprocess_vertical:   +word[7]: 'install' (243.00s, pause: 0.04s)
+2025-11-06 12:54:35,899 INFO clip_server.postprocess_vertical:   +word[8]: 'the' (243.12s, pause: 0.04s)
+2025-11-06 12:54:35,899 INFO clip_server.postprocess_vertical:   +word[9]: 'blade' (243.43s, pause: 0.02s)
+2025-11-06 12:54:35,899 INFO clip_server.postprocess_vertical:   +word[10]: 'back' (243.85s, pause: 0.02s)
+2025-11-06 12:54:35,899 INFO clip_server.postprocess_vertical:   +word[11]: 'into' (244.01s, pause: 0.02s)
+2025-11-06 12:54:35,899 INFO clip_server.postprocess_vertical:   +word[12]: 'the' (244.11s, pause: 0.04s)
+2025-11-06 12:54:35,899 INFO clip_server.postprocess_vertical:   +word[13]: 'lawn' (244.39s, pause: 0.04s)
+2025-11-06 12:54:35,899 INFO clip_server.postprocess_vertical:   +word[14]: 'mower.' (244.79s, pause: 0.02s)
+2025-11-06 12:54:35,900 INFO clip_server.postprocess_vertical:   +word[15]: 'And' (265.14s, pause: 20.23s)
+2025-11-06 12:54:35,900 INFO clip_server.postprocess_vertical: ⚠ Stopped: long pause (20.2s) after meeting minimum duration
+2025-11-06 12:54:35,900 INFO clip_server.postprocess_vertical: ✅ Extended 25.46s (15 words): 239.68 → 265.14 (final duration: 40.46s)
+2025-11-06 12:54:35,900 INFO clip_server.postprocess_vertical: Clip clip03 has 'auto' alignment -> checking for jump cut auto-framing
+2025-11-06 12:54:35,900 INFO clip_server.postprocess_vertical: Jump cut auto-framing enabled for clip clip03 [224.68-265.14]
+2025-11-06 12:55:26,803 INFO clip_server.jump_cut_auto_framing: Detected 13 jump cut segments (from 14 cuts, video duration 273.91s): [(0.0, 16.950266666666668), (16.950266666666668, 36.50313333333333), (36.50313333333333, 59.526133333333334), (59.526133333333334, 79.5795), (79.5795, 119.35256666666668), (119.35256666666668, 128.2281), (128.2281, 140.17336666666668), (140.17336666666668, 175.54203333333334), (175.54203333333334, 193.5934), (193.5934, 207.24036666666666), (207.24036666666666, 240.80723333333333), (240.80723333333333, 264.43083333333334), (264.43083333333334, 273.9069666666667)]
+2025-11-06 12:55:26,813 INFO clip_server.postprocess_vertical: Clip clip03: built 3 segment(s) from cut boundaries=[240.80723333333333, 264.43083333333334]
+2025-11-06 12:55:26,813 INFO clip_server.postprocess_vertical: Processing jump cut segment 1/3 for clip clip03: 224.68-240.81 (16.13s)
+2025-11-06 12:55:26,827 INFO clip_server.auto_framing: Loaded default YOLOv8n model
+2025-11-06 12:55:26,913 INFO clip_server.auto_framing: Analyzing clip frames 6733-7217 (224.7s-240.8s)
+2025-11-06 12:55:28,200 INFO clip_server.auto_framing: Auto-framing (windowed weighted): x=0.201, confidence=0.749, detection_rate=0.848
+2025-11-06 12:55:28,200 INFO clip_server.auto_framing: Clip analysis result: x=0.201, conf=0.749, detections=28
+2025-11-06 12:55:28,200 INFO clip_server.postprocess_vertical: Segment clip03_jc01 auto-framing: snapping x_pos 0.201 -> 0.000 (left/center/right)
+2025-11-06 12:55:28,200 INFO clip_server.postprocess_vertical: Segment clip03_jc01 auto-framing: x_pos=0.000 -> x_clip=0 mode=left
+2025-11-06 12:55:28,200 INFO clip_server.postprocess_vertical: LOADED NEW _make_clip_karaoke_ass build=current_word_pop_v2_sliding_window window=224.68->240.81 highlight_mode=current-word-pop
+2025-11-06 12:55:28,202 INFO clip_server.postprocess_vertical: ASS DEBUG (current-word-pop-sliding) C:\Users\mryej\Documents\Python\Marketing tools\Clip Server\tmp\876419b0\clip03_jc01.ass Dialogue lines=49 word_window_size=5
+2025-11-06 12:55:28,221 INFO clip_server.postprocess_vertical: ASS DEBUG (overlay injection) C:\Users\mryej\Documents\Python\Marketing tools\Clip Server\tmp\876419b0\clip03_jc01.ass overlay_dialogue_lines=1
+2025-11-06 12:55:28,221 INFO clip_server.postprocess_vertical: Injected 1 overlay(s) into segment clip03_jc01
+2025-11-06 12:55:28,221 INFO clip_server.postprocess_vertical: FFmpeg (ASS) segment clip03_jc01: ffmpeg -n -ss 00:03:44.677 -i 'C:\Users\mryej\Documents\Python\Marketing tools\Clip Server\clips\U4ppmcUWAAM.mp4' -t 16.130 -vf 'crop=608:1080:0:0,scale=1080:1920,ass='"'"'C\:/Users/mryej/Documents/Python/Marketing tools/Clip Server/tmp/876419b0/clip03_jc01.ass'"'"'' -c:v libx264 -crf 18 -preset fast -c:a aac -b:a 128k 'C:\Users\mryej\Documents\Python\Marketing tools\Clip Server\clips\processed\876419b0\recipe_1_clip03_jc01_vertical.mp4'
+2025-11-06 12:55:31,198 INFO clip_server.postprocess_vertical: Processing jump cut segment 2/3 for clip clip03: 240.81-264.43 (23.62s)
+2025-11-06 12:55:31,212 INFO clip_server.auto_framing: Loaded default YOLOv8n model
+2025-11-06 12:55:31,243 INFO clip_server.auto_framing: Analyzing clip frames 7217-7925 (240.8s-264.4s)
+2025-11-06 12:55:33,105 INFO clip_server.auto_framing: Auto-framing (windowed weighted): x=0.705, confidence=0.711, detection_rate=0.771
+2025-11-06 12:55:33,105 INFO clip_server.auto_framing: Clip analysis result: x=0.705, conf=0.711, detections=37
+2025-11-06 12:55:33,106 INFO clip_server.postprocess_vertical: Segment clip03_jc02 auto-framing: snapping x_pos 0.705 -> 0.500 (left/center/right)
+2025-11-06 12:55:33,106 INFO clip_server.postprocess_vertical: Segment clip03_jc02 auto-framing: x_pos=0.500 -> x_clip=656 mode=right
+2025-11-06 12:55:33,106 INFO clip_server.postprocess_vertical: LOADED NEW _make_clip_karaoke_ass build=current_word_pop_v2_sliding_window window=240.81->264.43 highlight_mode=current-word-pop
+2025-11-06 12:55:33,106 INFO clip_server.postprocess_vertical: ASS DEBUG (current-word-pop-sliding) C:\Users\mryej\Documents\Python\Marketing tools\Clip Server\tmp\876419b0\clip03_jc02.ass Dialogue lines=14 word_window_size=5
+2025-11-06 12:55:33,125 INFO clip_server.postprocess_vertical: ASS DEBUG (overlay injection) C:\Users\mryej\Documents\Python\Marketing tools\Clip Server\tmp\876419b0\clip03_jc02.ass overlay_dialogue_lines=1
+2025-11-06 12:55:33,125 INFO clip_server.postprocess_vertical: Injected 1 overlay(s) into segment clip03_jc02
+2025-11-06 12:55:33,126 INFO clip_server.postprocess_vertical: FFmpeg (ASS) segment clip03_jc02: ffmpeg -n -ss 00:04:00.807 -i 'C:\Users\mryej\Documents\Python\Marketing tools\Clip Server\clips\U4ppmcUWAAM.mp4' -t 23.624 -vf 'crop=608:1080:656:0,scale=1080:1920,ass='"'"'C\:/Users/mryej/Documents/Python/Marketing tools/Clip Server/tmp/876419b0/clip03_jc02.ass'"'"'' -c:v libx264 -crf 18 -preset fast -c:a aac -b:a 128k 'C:\Users\mryej\Documents\Python\Marketing tools\Clip Server\clips\processed\876419b0\recipe_1_clip03_jc02_vertical.mp4'
+2025-11-06 12:55:37,630 INFO clip_server.postprocess_vertical: Processing jump cut segment 3/3 for clip clip03: 264.43-265.14 (0.71s)
+2025-11-06 12:55:37,645 INFO clip_server.auto_framing: Loaded default YOLOv8n model
+2025-11-06 12:55:37,709 INFO clip_server.auto_framing: Analyzing clip frames 7925-7946 (264.4s-265.1s)
+2025-11-06 12:55:37,800 INFO clip_server.auto_framing: Auto-framing (windowed weighted): x=0.413, confidence=1.000, detection_rate=1.000
+2025-11-06 12:55:37,800 INFO clip_server.auto_framing: Clip analysis result: x=0.413, conf=1.000, detections=2
+2025-11-06 12:55:37,801 INFO clip_server.postprocess_vertical: Segment clip03_jc03: low detections (2 < 20), forcing center despite x_pos=0.413
+2025-11-06 12:55:37,801 INFO clip_server.postprocess_vertical: Segment clip03_jc03 auto-framing: snapping x_pos 0.413 -> 0.500 (left/center/right)
+2025-11-06 12:55:37,801 INFO clip_server.postprocess_vertical: Segment clip03_jc03 auto-framing: x_pos=0.500 -> x_clip=656 mode=center
+2025-11-06 12:55:37,801 INFO clip_server.postprocess_vertical: LOADED NEW _make_clip_karaoke_ass build=current_word_pop_v2_sliding_window window=264.43->265.14 highlight_mode=current-word-pop
+2025-11-06 12:55:37,802 INFO clip_server.postprocess_vertical: ASS DEBUG (current-word-pop-sliding) C:\Users\mryej\Documents\Python\Marketing tools\Clip Server\tmp\876419b0\clip03_jc03.ass Dialogue lines=1 word_window_size=5
+2025-11-06 12:55:37,816 INFO clip_server.postprocess_vertical: ASS DEBUG (overlay injection) C:\Users\mryej\Documents\Python\Marketing tools\Clip Server\tmp\876419b0\clip03_jc03.ass overlay_dialogue_lines=1
+2025-11-06 12:55:37,816 INFO clip_server.postprocess_vertical: Injected 1 overlay(s) into segment clip03_jc03
+2025-11-06 12:55:37,817 INFO clip_server.postprocess_vertical: FFmpeg (ASS) segment clip03_jc03: ffmpeg -n -ss 00:04:24.431 -i 'C:\Users\mryej\Documents\Python\Marketing tools\Clip Server\clips\U4ppmcUWAAM.mp4' -t 0.709 -vf 'crop=608:1080:656:0,scale=1080:1920,ass='"'"'C\:/Users/mryej/Documents/Python/Marketing tools/Clip Server/tmp/876419b0/clip03_jc03.ass'"'"'' -c:v libx264 -crf 18 -preset fast -c:a aac -b:a 128k 'C:\Users\mryej\Documents\Python\Marketing tools\Clip Server\clips\processed\876419b0\recipe_1_clip03_jc03_vertical.mp4'
+2025-11-06 12:55:38,185 INFO clip_server.postprocess_vertical: Added combined clip clip03 to manifest (from jc segments)
+2025-11-06 12:55:38,186 INFO clip_server.postprocess_vertical: Applying adaptive audio normalization to clip clip03
+2025-11-06 12:55:38,186 INFO clip_server.audio_normalize: Measuring input audio levels for: recipe_1_clip03_vertical.mp4
+2025-11-06 12:55:38,186 INFO clip_server.audio_normalize: Measuring input audio levels for: recipe_1_clip03_vertical.mp4
+2025-11-06 12:55:39,071 INFO clip_server.audio_normalize: Audio levels: integrated=-12.3 LUFS, range=24.1 LU, true_peak=0.6 dBTP
+2025-11-06 12:55:39,071 WARNING clip_server.audio_normalize: LRA not found in stats, using default: 10.0
+2025-11-06 12:55:39,072 INFO clip_server.audio_normalize: Audio levels: integrated=-12.3 LUFS, range=10.0 LU, true_peak=0.6 dBTP
+2025-11-06 12:55:39,072 INFO clip_server.audio_normalize: Adequate audio levels (-12.3 LUFS) - applying minimal normalization
+2025-11-06 12:55:39,072 INFO clip_server.audio_normalize: Applying minimal normalization to recipe_1_clip03_vertical.mp4
+2025-11-06 12:55:39,072 INFO clip_server.audio_normalize: Target: -16.0 LUFS, Compression: NO
+2025-11-06 12:55:40,055 INFO clip_server.audio_normalize: Audio normalization complete: recipe_1_clip03_vertical_normalized.mp4
+2025-11-06 12:55:40,063 INFO clip_server.postprocess_vertical: Audio normalization applied to clip clip03
+2025-11-06 12:55:40,066 INFO clip_server.postprocess_vertical: Processed 3 clip(s) total
+2025-11-06 12:55:40,066 INFO clip_server.postprocess_vertical: Join group complete_video output: C:\Users\mryej\Documents\Python\Marketing tools\Clip Server\clips\processed\876419b0\final_joined.mp4
+2025-11-06 12:55:40,257 INFO clip_server.postprocess_vertical: Created 1 joined output(s)
+2025-11-06 12:55:40,257 INFO clip_server.postprocess_vertical: Postprocessing complete; produced 3 clips + 1 join(s)
+2025-11-06 12:55:40,261 INFO clip_server: Job 876419b0 complete, selected output (join(first)): C:\Users\mryej\Documents\Python\Marketing tools\Clip Server\clips\processed\876419b0\final_joined.mp4
+
+Dont do anything yet just analyze and then ask me for the old server scripts to compare. I want to make sure some of the livestream patches to server code didnt break the standard workflow.

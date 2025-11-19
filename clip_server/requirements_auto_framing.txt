@@ -1,0 +1,6 @@
+# Additional requirements for auto-framing feature
+ultralytics>=8.0.0  # YOLOv8
+opencv-python>=4.5.0
+mediapipe>=0.10.0  # Optional, for enhanced hand detection
+torch>=1.9.0  # Required by ultralytics
+torchvision>=0.10.0

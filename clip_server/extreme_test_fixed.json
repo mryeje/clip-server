@@ -1,0 +1,30 @@
+﻿{
+  "job_id": "extreme_test_290287215",
+  "media_url": "C:\\Users\\mryej\\Documents\\Python\\Marketing tools\\Clip Server\\clips\\U4ppmcUWAAM.mp4",
+  "vertical": {
+    "target": {
+      "w": 1080,
+      "h": 1920
+    }
+  },
+  "clips": [
+    {
+      "id": "pixel_0",
+      "start": 130,
+      "end": 135,
+      "format": 0
+    },
+    {
+      "id": "pixel_656",
+      "start": 130,
+      "end": 135,
+      "format": 656
+    },
+    {
+      "id": "pixel_1312",
+      "start": 130,
+      "end": 135,
+      "format": 1312
+    }
+  ]
+}

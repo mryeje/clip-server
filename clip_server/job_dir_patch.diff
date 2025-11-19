@@ -1,0 +1,111 @@
+--- a/app.py
++++ b/app.py
+@@ -87,9 +87,52 @@
+-def _create_job_dir(job_id: str):
+-    job_dir = os.path.join(TMP_DIR, job_id)
+-    os.makedirs(job_dir, exist_ok=True)
+-    return job_dir
++def _create_job_dir(job_id: str):
++    job_dir = os.path.join(TMP_DIR, job_id)
++    os.makedirs(job_dir, exist_ok=True)
++
++    # --- Limit TMP_DIR child folders to 5, delete oldest if exceeded ---
++    try:
++        # List all subdirs in TMP_DIR
++        folders = [os.path.join(TMP_DIR, d) for d in os.listdir(TMP_DIR) if os.path.isdir(os.path.join(TMP_DIR, d))]
++        if len(folders) > 5:
++            # Sort by creation/modification time (oldest first)
++            folders.sort(key=lambda x: os.path.getmtime(x))
++            # Remove oldest until only 5 remain
++            for folder_to_delete in folders[:-5]:
++                try:
++                    shutil.rmtree(folder_to_delete)
++                    logger.info(f"Deleted old tmp job folder: {folder_to_delete}")
++                except Exception as e:
++                    logger.warning(f"Failed to delete old tmp job folder {folder_to_delete}: {e}")
++    except Exception as e:
++        logger.warning(f"Error while limiting tmp job folders: {e}")
++
++    return job_dir
+@@ -163,17 +206,38 @@
+-def _move_to_processed(src_path: str, processed_dir: str, dest_name: Optional[str] = None) -> str:
+-    os.makedirs(processed_dir, exist_ok=True)
+-    basename = dest_name if dest_name else os.path.basename(src_path)
+-    dst = os.path.join(processed_dir, basename)
+-    try:
+-        shutil.copy2(src_path, dst)
+-    except Exception as e:
+-        try:
+-            shutil.move(src_path, dst)
+-        except Exception as e2:
+-            raise RuntimeError(f"_move_to_processed failed to copy {src_path} -> {dst}: {e}; move fallback error: {e2}")
+-    return dst
++def _move_to_processed(src_path: str, processed_dir: str, dest_name: Optional[str] = None, job_id: Optional[str] = None) -> str:
++    # Use job-specific subfolder if job_id given
++    if job_id:
++        processed_dir = os.path.join(processed_dir, job_id)
++    os.makedirs(processed_dir, exist_ok=True)
++    basename = dest_name if dest_name else os.path.basename(src_path)
++    dst = os.path.join(processed_dir, basename)
++    try:
++        shutil.copy2(src_path, dst)
++    except Exception as e:
++        try:
++            shutil.move(src_path, dst)
++        except Exception as e2:
++            raise RuntimeError(f"_move_to_processed failed to copy {src_path} -> {dst}: {e}; move fallback error: {e2}")
++    return dst
+@@ -336,7 +400,11 @@
+-                dest_name = f"{job_id}_karaoke.mp4"
+-                dst_path = _move_to_processed(out_tmp, PROCESSED_DIR, dest_name=dest_name)
++                dest_name = f"{job_id}_karaoke.mp4"
++                dst_path = _move_to_processed(out_tmp, PROCESSED_DIR, dest_name=dest_name, job_id=job_id)
+@@ -407,7 +475,11 @@
+-                    dest_name = f"{job_id}_karaoke.mp4"
+-                    dst_path = _move_to_processed(rendered_wide_path, PROCESSED_DIR, dest_name=dest_name)
++                    dest_name = f"{job_id}_karaoke.mp4"
++                    dst_path = _move_to_processed(rendered_wide_path, PROCESSED_DIR, dest_name=dest_name, job_id=job_id)
+@@ -1032,7 +1104,11 @@
+-                dst_path = _move_to_processed(out_tmp, PROCESSED_DIR, dest_name=f"{job_id}_karaoke.mp4")
++                dst_path = _move_to_processed(out_tmp, PROCESSED_DIR, dest_name=f"{job_id}_karaoke.mp4", job_id=job_id)
+@@ -1081,7 +1157,11 @@
+-                dst_path = _move_to_processed(rendered_wide_path, PROCESSED_DIR, dest_name=f"{job_id}_karaoke.mp4")
++                dst_path = _move_to_processed(rendered_wide_path, PROCESSED_DIR, dest_name=f"{job_id}_karaoke.mp4", job_id=job_id)
+@@ -1321,9 +1401,25 @@
+-    resp = dict(job)
+-    if job.get("output"):
+-        base = str(request.base_url).rstrip("/")
+-        resp["download_url"] = f"{base}/downloads"
+-        try:
+-            resp["primary_file_url"] = f"{base}/downloads/files/{job['output']}"
+-        except Exception:
+-            pass
+-
+-    return JSONResponse(resp)
++    resp = dict(job)
++    if job.get("output"):
++        base = str(request.base_url).rstrip("/")
++        job_id = job.get("id") or job.get("job_id")
++        resp["download_url"] = f"{base}/downloads"
++        try:
++            # Point to new per-job subfolder
++            resp["primary_file_url"] = f"{base}/downloads/files/{job_id}/{job['output']}"
++        except Exception:
++            pass
++
++    return JSONResponse(resp)
+@@ -1342,7 +1438,15 @@
+-    return JSONResponse({
+-        "job_id": job_id, 
+-        "status": job.get("status"), 
+-        "stage": job.get("stage"),
+-        "error": job.get("error")
+-    })
++    return JSONResponse({
++        "job_id": job_id,
++        "status": job.get("status"),
++        "stage": job.get("stage"),
++        "error": job.get("error"),
++        # Add output file location for convenience
++        "primary_file_url": f"{str(request.base_url).rstrip('/')}/downloads/files/{job_id}/{job.get('output')}" if job.get("output") else None
++    })

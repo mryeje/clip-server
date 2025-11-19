@@ -1,0 +1,59 @@
+================================================================================
+CLIP BOUNDARY ANALYSIS
+================================================================================
+
+📊 Summary:
+  Clip Duration: 25.1s (2 segments)
+  Master Match: segments 632 to 633
+  Master Time Range: 3453.8s to 3472.2s
+  Context Window: 239.3s (612 to 653)
+
+────────────────────────────────────────────────────────────────────────────────
+FULL CONTEXT WITH CLIP BOUNDARIES
+────────────────────────────────────────────────────────────────────────────────
+  [3324.63s] We have one question via email.
+  [3326.87s] I like being able to repair original equipment, but there are times when I wonder, should I just bite the bullet and buy new?
+  [3332.94s] What would be your top criteria to consider when trying to decide cost, age, make, and model?
+  [3339.40s] Are there any absolutes you have in making the decision for repair or replacing?
+  [3345.89s] That's a big question.
+  [3349.35s] That's a big question.
+  [3351.93s] And talking about this type of equipment, the thought process and strategies to which way to go is the same as whether you're talking about a washer or a snowblower.
+  [3363.51s] It comes down to your own personal finances, your ability to do the repairs yourself, or have somebody reputable to take it to for repairs.
+  [3372.58s] And really, you have to take a look at the machine
+  [3375.93s] look at the amount of wear and tear on it, what it's going to cost to get it back up and running.
+  [3380.29s] And so that's going to be reliable in the future.
+  [3383.59s] So you're not wasting your money and look at that dollar amount and then compare it to new.
+  [3389.56s] You know, there is a thing you have to keep in mind with having new as you start with warranty all over again.
+  [3395.03s] So yeah, it's in my mind, it's an individual's decision based on finances and ability.
+  [3405.59s] And features, if you're a person who likes to have the newest, latest, greatest, you want the hand warmers, you want the headlight, or maybe you want to transition to the 60 volt line and not have to deal with maintenance as much in gas and things like that.
+  [3422.43s] That's another thing to think about.
+  [3425.34s] Yeah, for sure.
+  [3427.22s] And along that line, as this customer was asking about, as far as cost of repairs, not sure what the individual's ability is in fixing things, but you'll find you can save a lot of money by fixing it yourself.
+  [3443.02s] And that's talking about most of the general components on these machines.
+  [3447.73s] There's lots of information out there on how to do those repairs, what the common parts are.
+╔══════════════════════════════════════════════════════════════════════════════
+║ CLIP START (master segment 632, timestamp 3453.8s)
+╠══════════════════════════════════════════════════════════════════════════════
+║ [3453.80s] And as long as the parts are accessible, and again, in my mind, don't waste your money looking at aftermarket parts.
+║ [3462.26s] You may think you're saving a little bit on the front end, but trust me, if you really like doing the same job over and over again in a short period of time.
+╚══════════════════════════════════════════════════════════════════════════════
+  [3472.48s] That's the way to go.
+  [3474.55s] Go with OEM.
+  [3475.63s] And trust me, you'll be amazed what you'll learn as you start to do your own repairs and your own maintenance on your machine.
+  [3481.86s] You'll get to know it very well.
+  [3483.84s] And you'll increase some of your own skills, but you'll also know exactly what you can do to keep your machine running when you need to.
+  [3495.07s] All right, is it time?
+  [3495.91s] It is time.
+  [3501.76s] Thank you again to everyone who submitted questions to keep the conversation going for the last hour.
+  [3508.13s] Was that my name you just put in there at the end?
+  [3515.50s] Okay, guys, let's see who we're going to give away.
+  [3519.50s] Beautiful.
+  [3520.78s] Alright, you can open that one up.
+  [3527.03s] And Jeff Brinkie.
+  [3534.22s] Jim Kieran.
+  [3539.04s] For email list.
+  [3540.34s] Yeah.
+  [3541.81s] Whose question came in from email.
+  [3544.45s] So he is now about to become the proud owner.
+  [3548.15s] A beautiful Toro snowblower.
+  [3550.85s] And when you do get your snowblower, if you're still watching us and you are aware that you've just won this machine, we'd love to get some feedback from you when it arrives and your impression of it.

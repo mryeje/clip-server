@@ -1,0 +1,67 @@
+================================================================================
+CLIP BOUNDARY ANALYSIS
+================================================================================
+
+📊 Summary:
+  Clip Duration: 48.9s (8 segments)
+  Master Match: segments 203 to 212
+  Master Time Range: 1082.4s to 1131.3s
+  Context Window: 254.6s (183 to 232)
+
+────────────────────────────────────────────────────────────────────────────────
+FULL CONTEXT WITH CLIP BOUNDARIES
+────────────────────────────────────────────────────────────────────────────────
+  [ 983.48s] So it's an inconvenience to have, inconvenience to have to have additional shear pins.
+  [ 989.86s] And a lot of times I've used some other models where the shear pins probably sheared off pretty easily.
+  [ 995.87s] And you're done unless you have more of those shear bolts.
+  [1000.42s] So we just bolt the auger, the auger's right to the shaft itself.
+  [1009.05s] Yeah, I was actually telling some of the gang here today about snow blowing my driveway one night and wasn't aware that the local delivery people had brought up the latest year's catalog.
+  [1024.93s] So it was sitting in the driveway buried under the snow.
+  [1027.65s] But man, when I found it, what a surprise that I was running a 12 horsepower unit at that point and it just stopped it dead.
+  [1037.74s] And fortunately, and very fortunately, it didn't break anything too bad.
+  [1042.99s] Yeah, we might be aging ourselves here, but I remember when they used to deliver the new yellow pages.
+  [1047.42s] And you could find that pretty easily in the snow with a snow blower.
+  [1053.67s] Absolutely, absolutely.
+  [1054.93s] And it's funny, some of my neighbors were finding pages of the catalogs.
+  [1060.18s] Right.
+  [1062.23s] What else can we help with Sarah?
+  [1064.09s] All right.
+  [1064.55s] How well do these machines handle on icy or compacted snow?
+  [1069.34s] Good question.
+  [1071.30s] So handling on icy or packed snow.
+  [1074.19s] Now this particular machine we have is the tread style rubber tired.
+  [1079.17s] No chains.
+╔══════════════════════════════════════════════════════════════════════════════
+║ CLIP START (master segment 203, timestamp 1082.4s)
+╠══════════════════════════════════════════════════════════════════════════════
+║ [1082.36s] So you guys also think your commercial line you offer a track drive as well.
+║ [1086.28s] Do you not?
+║ [1087.57s] Yeah, we offer chains on some of the larger units, the compact two-stage like we have here.
+║ [1093.71s] We don't have chains for, but what's really important there is having the correct tire pressure.
+║ [1098.76s] Having too much tire pressure, it's good for wheeling around the garage and moving it around, but it does not make enough ground contact.
+║ [1108.48s] So just as people do when they're driving their jeeps in the sand, you let some air out and you have more of the tire on the ground and it tracks a lot better in the pack down snow.
+║ [1120.51s] Yeah.
+║ [1122.10s] Your speed setting tends to make a difference with that as well.
+║ [1125.74s] I know some neighbors of mine that
+║ [1128.17s] They want to clear that rivalry as fast as they can, doesn't matter how deep it is.
+╚══════════════════════════════════════════════════════════════════════════════
+  [1132.51s] If they've got an option for six gears, they're using all six.
+  [1136.70s] Right.
+  [1137.86s] Pretty hard to expect the tires to give you traction when you're asking that of most machines.
+  [1143.35s] Yeah.
+  [1146.59s] Sarah, what else you got?
+  [1147.73s] All right.
+  [1148.25s] It looks like we've got an influx of new viewers.
+  [1151.41s] So if you're just joining us, we are here with a couple of reps from Toro talking snowblowers today.
+  [1158.20s] So if you are looking to enter the draw to win a brand new Toro snowblower, post a question in the comments or send us an email at video at fix.com.
+  [1168.68s] The next question we're going to talk about is,
+  [1173.06s] I guess, again, this is going to depend on what you consider typical conditions, but how far can these units throw the snow?
+  [1186.42s] That does really vary a ton, depending on whether it's the nice, light, fluffy snow or if it's the real wet, and it can vary from
+  [1197.94s] very short distance and the rail slushy to 40 feet or more.
+  [1206.47s] You could probably throw it far enough to make your neighbor angry, because you could probably cover their driveway with your snow if you wanted to.
+  [1214.34s] If you didn't have a good relationship with them.
+  [1216.77s] But yeah, it does vary a lot, like Chuck said.
+  [1219.75s] If you get that nice, ice-crystalline snow, it throws it a long ways, and it'll throw it up into the wind and carry it forever.
+  [1227.78s] Those late season snows in March, where it's 90% water, it comes out like a tube of toothpaste.
+  [1236.28s] Yeah, exactly.
+  [1237.62s] Exactly.

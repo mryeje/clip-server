@@ -1,0 +1,23 @@
+
+# list paths relative to the repo root or absolute paths. One per line.
+# comments with # ignored
+clip_server\app.py
+clip_server\postprocess_vertical.py
+clip_server\overlay_karaoke.py
+clip_server\overlay_runner.py
+clip_server\auto_framing.py
+clip_server\jump_cut_auto_framing.py
+clip_server\boundary_detection.py
+clip_server\transcribe.py
+clip_server\audio_normalize.py
+GPT files\workflow_standard.md
+GPT files\editorial_rules.md
+GPT files\Main Instructions.txt
+GPT files\Openapi 3.3.0.txt
+GPT files\overlay_generation.md
+GPT files\recipe_schema.md
+GPT files\troubleshooting.md
+GPT files\verb_profile.md
+GPT files\workflow_live.md
+
+# add any other key scripts here
